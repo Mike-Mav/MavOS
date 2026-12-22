@@ -1,0 +1,22 @@
+# MavOS Desktop — KDE Plasma base + admin/network tooling (free only)
+# Office/mail/image suites (LibreOffice, Thunderbird, GIMP) are post-install opt-ins:
+# keeping the Live ISO lean and boot-validatable on low-RAM lab hosts.
+plasma-desktop
+sddm
+konsole
+dolphin
+discover
+firefox-esr
+vlc
+kcalc
+okular
+network-manager
+network-manager-gnome
+blueman
+bluez
+cups
+avahi-daemon
+pipewire
+wireplumber
+xdg-user-dirs
+flatpak

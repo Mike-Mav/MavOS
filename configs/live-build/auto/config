@@ -1,0 +1,3 @@
+#!/bin/sh
+# MavOS fallback auto/config (trixie). Primary path: build/build-iso.sh
+lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --initramfs live-boot --debian-installer none "$@"

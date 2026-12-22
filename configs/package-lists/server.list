@@ -1,0 +1,16 @@
+# MavOS Server — headless roles are OPT-IN via mavos-server metapackage / installer profile.
+# Base server services only; Nginx/PostgreSQL/etc. are installed per chosen role, never by default.
+openssh-server
+sudo
+cockpit
+cron
+logrotate
+rsyslog
+smbclient
+nfs-common
+bind9-dnsutils
+dnsutils
+whois
+mtr-tiny
+iperf3
+tcpdump
