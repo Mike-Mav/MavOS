@@ -24,7 +24,7 @@ FS = ("ext4", "btrfs", "xfs")
 DEFAULT = {"disk": None, "filesystem": "ext4", "encrypt": False, "passphrase": None, "lvm": False, "separate_home": False, "separate_var": False,
            "swap_mib": 2048, "hostname": "mavos", "username": None, "fullname": "", "password": None, "password_hash": None,
            "locale": "fr_FR.UTF-8", "keymap": "fr", "timezone": "Europe/Paris", "profile": "standard", "ssh": False, "ssh_key": None,
-           "roles": [], "extra_packages": [], "poweroff": False}
+           "roles": [], "extra_packages": [], "serial_console": False, "poweroff": False}
 LIVE = ["live-boot", "live-boot-initramfs-tools", "live-config", "live-config-systemd", "live-tools", "user-setup", "calamares", "mavos-installer"]
 
 
@@ -255,6 +255,9 @@ def configure(c, tab, crypttab):
         os.unlink(lt)
     os.symlink("/usr/share/zoneinfo/" + c["timezone"], lt)
     twrite(t, "/etc/timezone", c["timezone"] + "\n")
+    if c["serial_console"]:
+        twrite(t, "/etc/default/grub.d/serial.cfg", 'GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX console=tty0 console=ttyS0,115200"\n'
+               'GRUB_TERMINAL="console serial"\nGRUB_SERIAL_COMMAND="serial --speed=115200"\n')
     say("Création du compte")
     u = c["username"]
     chroot(t, "useradd", "-m", "-s", "/bin/bash", "-c", c["fullname"], u)
@@ -436,6 +439,8 @@ def wizard():
     c["ssh"] = dialog("yesno", "Autoriser l'administration à distance par SSH ?", default=os.path.exists("/usr/sbin/sshd"))
     if c["ssh"]:
         c["ssh_key"] = dialog("inputbox", "Clé SSH publique (facultatif, vivement conseillé)") or None
+    if not os.path.exists("/usr/bin/sddm"):
+        c["serial_console"] = dialog("yesno", "Activer la console série (serveur dédié, IPMI, KVM à distance) ?", default=False)
     from mavos import profile
     c["profile"] = dialog("menu", "Mode de sécurité", *[(k, v["summary"]) for k, v in profile.PROFILES.items()], default="standard")
     c = validate(c)

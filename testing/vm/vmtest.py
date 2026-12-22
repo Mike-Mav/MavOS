@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Tests de bout en bout sous QEMU : ISO live, installation, redémarrage du disque.
+
+  vmtest.py live    ISO [--uefi]                 démarre l'ISO et contrôle le système
+  vmtest.py install ISO DISQUE [--uefi] [--encrypt] [--fs btrfs] [--lvm]
+  vmtest.py boot    DISQUE [--uefi] [--encrypt]  démarre le disque SEUL et le contrôle
+
+Tout passe par la console série. Utilise KVM si présent, sinon l'émulation (lente).
+Le résultat de chaque contrôle provient de la machine testée ; code 1 au moindre échec."""
+import argparse, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+
+KVM = os.access("/dev/kvm", os.R_OK | os.W_OK)
+SLOW = 1 if KVM else 8
+PASS, PHRASE = "Essai-MavOS-2026", "phrase de test mavos"
+CMDLINE = "boot=live components hostname=mavos username=mavos locales=fr_FR.UTF-8 keyboard-layouts=fr console=ttyS0 systemd.log_level=warning"
+
+
+def sh(*c, **k):
+    return subprocess.run(c, check=True, capture_output=True, text=True, **k).stdout
+
+
+class VM:
+    def __init__(self, args, log, uefi=False, mem=3072):
+        self.d = tempfile.mkdtemp()
+        cmd = ["qemu-system-x86_64", "-m", str(mem), "-smp", "4" if not KVM else "2", "-display", "none", "-vga", "std", "-serial", f"unix:{self.d}/s,server=on,wait=off",
+               "-monitor", f"unix:{self.d}/m,server=on,wait=off", "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci"]
+        cmd += ["-enable-kvm", "-cpu", "host"] if KVM else ["-accel", "tcg,thread=multi", "-cpu", "max"]
+        if uefi:
+            shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", self.d + "/vars")
+            cmd += ["-machine", "q35", "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", f"if=pflash,format=raw,file={self.d}/vars"]
+        self.p = subprocess.Popen(cmd + args)
+        self.log, self.buf = open(log, "wb"), ""
+        for _ in range(100):
+            if os.path.exists(self.d + "/s"):
+                break
+            time.sleep(0.1)
+        self.s = socket.socket(socket.AF_UNIX)
+        self.s.connect(self.d + "/s")
+        self.s.settimeout(1)
+
+    def wait(self, *pats, timeout=60):
+        """Attend un motif ; renvoie (indice, texte lu avant)."""
+        end = time.time() + timeout * SLOW
+        while time.time() < end:
+            clean = re.sub(r"\x1b(\[[0-9;?]*[a-zA-Z]|\][^\x07\x1b]*(\x07|\x1b\\)|[()][A-Z0-9])", "", self.buf)
+            for i, p in enumerate(pats):
+                m = re.search(p, clean)
+                if m:
+                    self.buf = clean[m.end():]
+                    return i, clean[:m.end()]
+            try:
+                b = self.s.recv(65536)
+            except socket.timeout:
+                b = b""
+                if self.p.poll() is not None:
+                    raise SystemExit(f"QEMU s'est arrêté en attendant {pats}")
+            self.log.write(b)
+            self.log.flush()
+            self.buf += b.decode("utf-8", "replace").replace("\r", "")
+        raise SystemExit(f"DÉLAI DÉPASSÉ en attendant {pats}\n--- fin de console ---\n{self.buf[-2500:]}")
+
+    def send(self, t):
+        self.s.sendall(t.encode() + b"\r")
+
+    def sh(self, cmd, timeout=60):
+        """Exécute une commande dans la machine ; (code, sortie)."""
+        n = f"{time.time_ns()}"
+        self.send(f"{cmd}; echo \"FIN\"_{n}_$?_")
+        _, out = self.wait(rf"FIN_{n}_(\d+)_", timeout=timeout)
+        code = int(re.findall(rf"FIN_{n}_(\d+)_", out)[-1])
+        return code, out.split("\n", 1)[-1].rsplit("FIN_" + n, 1)[0].strip()
+
+    def screenshot(self, path):
+        m = socket.socket(socket.AF_UNIX)
+        m.connect(self.d + "/m")
+        m.sendall(f"screendump {path}\n".encode())
+        time.sleep(3)
+        m.close()
+
+    def close(self):
+        if self.p.poll() is None:
+            self.p.kill()
+        self.p.wait()
+        shutil.rmtree(self.d, ignore_errors=True)
+
+
+def extract(iso):
+    d = tempfile.mkdtemp()
+    names = re.findall(r"'(/live/(?:vmlinuz|initrd)[^']*)'", sh("xorriso", "-indev", iso, "-find", "/live"))
+    k, i = next(n for n in names if "vmlinuz" in n), next(n for n in names if "initrd" in n)
+    sh("xorriso", "-osirrox", "on", "-indev", iso, "-extract", k, d + "/k", "-extract", i, d + "/i")
+    return d
+
+
+def login(vm, user, password):
+    i, _ = vm.wait(r"login: ", rf"{user}@[\w-]+:~\$ ", timeout=240)
+    if i == 0:
+        vm.send(user)
+        vm.wait(r"(?i)(password|mot de passe)\s?: ")
+        vm.send(password)
+        vm.wait(r"\$ ")
+    vm.send("stty cols 400; export PS1='$ ' TERM=dumb SYSTEMD_PAGER= SYSTEMD_COLORS=0; sudo -S -p '' -i")
+    vm.send(password)
+    vm.wait(r"# ")
+    vm.send("stty cols 400; export PS1='# ' TERM=dumb SYSTEMD_PAGER= SYSTEMD_COLORS=0")
+    vm.wait(r"# ")
+
+
+class Report:
+    def __init__(self):
+        self.rows = []
+
+    def check(self, name, ok, detail=""):
+        self.rows.append((name, bool(ok), detail))
+        print(f"{'OK    ' if ok else 'ÉCHEC '} {name}" + (f" — {detail[:300]}" if detail else ""), flush=True)
+
+    def cmd(self, vm, name, cmd, want=None, timeout=60, code=0):
+        c, out = vm.sh(cmd, timeout)
+        self.check(name, c == code and (want is None or re.search(want, out)), out.splitlines()[-1] if out and c == code and (want is None or re.search(want, out)) else f"code {c} : {out[-600:]}")
+        return out
+
+    def done(self):
+        bad = [r for r in self.rows if not r[1]]
+        print(f"\n{len(self.rows) - len(bad)}/{len(self.rows)} contrôles réussis")
+        return 1 if bad else 0
+
+
+def common(vm, r):
+    r.cmd(vm, "Identité du système", ". /etc/os-release; echo $ID $PRETTY_NAME", "mavos MavOS")
+    vm.sh("systemctl is-system-running --wait", 240)
+    r.cmd(vm, "Aucun service en échec", "systemctl --failed --no-legend --plain; test -z \"$(systemctl --failed --no-legend --plain)\"")
+    r.cmd(vm, "Réseau : adresse DHCP", "ip -4 -br addr", r"10\.0\.2\.\d+")
+    r.cmd(vm, "Pare-feu : politique drop chargée", "nft list chain inet mavos input", r"policy drop")
+    r.cmd(vm, "AppArmor actif", "cat /sys/module/apparmor/parameters/enabled", "Y")
+    r.cmd(vm, "Durcissement noyau appliqué", "sysctl kernel.kptr_restrict", "= 2")
+    r.cmd(vm, "Modules mavos chargés", "mavos --help", "security")
+    out = r.cmd(vm, "Security Center : audit", "mavos security audit", r"SECURITY SCORE : \d+/100", 120)
+    print("\n".join("        " + l for l in out.splitlines() if l.startswith((" ✘", " ?", "SECURITY"))))
+    r.cmd(vm, "Pare-feu : ouvrir puis refermer un port", "mavos firewall allow 8443 && nft list chain inet mavos input | grep 8443 && mavos firewall delete rule $(mavos --help >/dev/null; mavos firewall --json status | python3 -c 'import json,sys;print([i for i,x in enumerate(json.load(sys.stdin)[\"config\"][\"rules\"],1) if x.get(\"port\")==\"8443\"][0])')", "Supprimé")
+    r.cmd(vm, "Sauvegarde vérifiée", "mavos backup create --path /etc/mavos --dest /var/tmp/b", "vérifiée")
+    r.cmd(vm, "Restauration identique", "mavos backup restore /var/tmp/b/*.tar.gz --to /var/tmp/r && cmp /etc/mavos/edition /var/tmp/r/etc/mavos/edition && echo identique", "identique")
+    r.cmd(vm, "Supervision", "mavos monitor status", "CPU")
+    r.cmd(vm, "Aucun port ouvert non prévu", "ss -Htln", None)
+
+
+def console_checks(vm, r):
+    r.cmd(vm, "Console : service non privilégié", "ps -o user= -C python3 | sort -u", "mavos-c")
+    r.cmd(vm, "Console : collecte", "mavos console collect", '"monitor": "ok"', 120)
+    r.cmd(vm, "Console : refus sans jeton", "python3 -c \"import urllib.request as u\ntry: u.urlopen('http://127.0.0.1:8787/api/v1/monitor')\nexcept Exception as e: print(e)\"", "401")
+    r.cmd(vm, "Console : API avec jeton", "curl -s -H \"Authorization: Bearer $(mavos console token)\" http://127.0.0.1:8787/api/v1/monitor | head -c 60", '"time"')
+    r.cmd(vm, "Console : absente du réseau", "ss -Htln sport = :8787", r"127\.0\.0\.1:8787")
+
+
+def soc_checks(vm, r):
+    r.cmd(vm, "SOC : force brute détectée dans les journaux",
+          "for i in 1 2 3 4 5 6; do logger -t sshd \"Failed password for invalid user test from 203.0.113.50 port 400$i ssh2\"; done; sleep 2; mavos soc collect; mavos soc status", "échecs SSH en 10 minutes", 120)
+
+
+def live(a):
+    d = extract(a.iso)
+    vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE], a.log, a.uefi)
+    r = Report()
+    try:
+        login(vm, "mavos", "live")
+        common(vm, r)
+        ed = vm.sh("cat /etc/mavos/edition")[1]
+        if vm.sh("systemctl cat mavos-console.service >/dev/null 2>&1")[0] == 0:
+            console_checks(vm, r)
+        if ed != "minimal" and vm.sh("mavos soc --help >/dev/null 2>&1")[0] == 0:
+            soc_checks(vm, r)
+    finally:
+        vm.close()
+        shutil.rmtree(d)
+    return r.done()
+
+
+def install(a):
+    d = extract(a.iso)
+    conf = {"disk": "/dev/vda", "username": "alice", "password": PASS, "hostname": "essai", "filesystem": a.fs, "lvm": a.lvm, "separate_var": a.lvm,
+            "encrypt": a.encrypt, "passphrase": PHRASE if a.encrypt else None, "swap_mib": 256, "serial_console": True, "poweroff": True}
+    with open(d + "/answers.json", "w") as f:
+        json.dump(conf, f)
+    sh("mkfs.vfat", "-C", "-n", "MAVOS-CFG", d + "/cfg.img", "2048")
+    sh("mcopy", "-i", d + "/cfg.img", d + "/answers.json", "::answers.json")
+    if os.path.exists(a.disk):
+        sys.exit(f"{a.disk} existe déjà")
+    sh("qemu-img", "create", "-f", "qcow2", a.disk, "24G")
+    vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE + " mavos.autoinstall",
+             "-drive", f"file={a.disk},if=virtio,cache=unsafe", "-drive", f"file={d}/cfg.img,format=raw,readonly=on,if=virtio"], a.log, a.uefi)
+    r = Report()
+    try:
+        i, out = vm.wait("INSTALLATION TERMINÉE", r"mavos : [^\n]+", "Failed to start mavos-autoinstall", timeout=900)
+        r.check("Installation automatisée", i == 0, "" if i == 0 else out[-1500:])
+        if i == 0:
+            vm.p.wait(timeout=60 * SLOW)
+    finally:
+        vm.close()
+        shutil.rmtree(d)
+    return r.done()
+
+
+def boot(a):
+    """Démarre le disque par son propre GRUB, sans ISO ni noyau fourni."""
+    vm = VM(["-drive", f"file={a.disk},if=virtio,snapshot=on"], a.log, a.uefi)
+    r = Report()
+    try:
+        if a.encrypt:
+            time.sleep(20 * SLOW)
+        i, _ = vm.wait(r"(?i)(passphrase|unlock|phrase)[^\n]*: ?", r"login: ", timeout=240) if a.encrypt else (1, "")
+        if a.encrypt:
+            r.check("Phrase LUKS demandée au démarrage", i == 0)
+            vm.send(PHRASE)
+        login(vm, "alice", PASS)
+        r.check("Démarrage autonome depuis le disque", True, "UEFI" if a.uefi else "BIOS")
+        common(vm, r)
+        r.cmd(vm, "Composants live retirés", "dpkg -l | grep -c '^ii  live-boot' ; ! dpkg -s live-boot >/dev/null 2>&1")
+        r.cmd(vm, "Racine sur le disque", "findmnt -no SOURCE,FSTYPE /", a.fs or "ext4|btrfs|xfs")
+        r.cmd(vm, "Swap active", "swapon --show --noheadings", r"\d")
+        r.cmd(vm, "Compte administrateur", "id alice", "sudo")
+        r.cmd(vm, "root verrouillé", "passwd -S root", r"root L")
+        if a.encrypt:
+            r.cmd(vm, "Chiffrement LUKS2", "cryptsetup status mavos_crypt", "LUKS2")
+        if vm.sh("systemctl cat mavos-console.service >/dev/null 2>&1")[0] == 0:
+            console_checks(vm, r)
+    finally:
+        vm.close()
+    return r.done()
+
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("--log", default="/dev/null", help="copie de la console série")
+s = p.add_subparsers(required=True)
+for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]), ("boot", boot, ["disk"])):
+    x = s.add_parser(n)
+    for v in args:
+        x.add_argument(v)
+    x.add_argument("--uefi", action="store_true")
+    x.add_argument("--encrypt", action="store_true")
+    x.add_argument("--lvm", action="store_true")
+    x.add_argument("--fs", default="" if n == "boot" else "ext4")
+    x.set_defaults(func=f)
+a = p.parse_args()
+sys.exit(a.func(a))

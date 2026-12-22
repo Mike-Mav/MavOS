@@ -7,7 +7,11 @@ MIRROR="${MAVOS_MIRROR:-http://deb.debian.org/debian/}"
 KEYS=/usr/share/keyrings/debian-archive-keyring.gpg
 [ -f "$KEYS" ] || { echo "apt install debian-archive-keyring" >&2; exit 1; }
 if [ ! -x "$C/usr/bin/lb" ]; then
-    debootstrap --variant=minbase --keyring="$KEYS" --include=ca-certificates trixie "$C" "$MIRROR"
+    if [ ! -e "$C/.bootstrapped" ]; then
+        rm -rf --one-file-system "$C"
+        debootstrap --variant=minbase --keyring="$KEYS" --include=ca-certificates trixie "$C" "$MIRROR"
+        touch "$C/.bootstrapped"
+    fi
     if [ -n "${MAVOS_CA:-}" ]; then cp "$MAVOS_CA" "$C/usr/local/share/ca-certificates/build.crt"; chroot "$C" update-ca-certificates; fi
     chroot "$C" apt-get update
     chroot "$C" apt-get install -y --no-install-recommends live-build debootstrap debian-archive-keyring xorriso squashfs-tools grub-pc-bin \
