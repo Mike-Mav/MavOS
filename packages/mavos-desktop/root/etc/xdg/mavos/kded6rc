@@ -1,0 +1,3 @@
+# Pas de fenêtre de bienvenue KDE : MavOS a son propre centre
+[Module-kded_plasma-welcome]
+autoload=false

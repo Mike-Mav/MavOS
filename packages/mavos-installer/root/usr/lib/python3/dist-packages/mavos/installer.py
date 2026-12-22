@@ -26,7 +26,7 @@ DEFAULT = {"disk": None, "raid_disk": None, "filesystem": "ext4", "encrypt": Fal
            "swap_mib": 2048, "hostname": "mavos", "username": None, "fullname": "", "password": None, "password_hash": None,
            "locale": "fr_FR.UTF-8", "keymap": "fr", "timezone": "Europe/Paris", "profile": "standard", "ssh": False, "ssh_key": None,
            "roles": [], "extra_packages": [], "serial_console": False, "poweroff": False}
-LIVE = ["live-boot", "live-boot-initramfs-tools", "live-config", "live-config-systemd", "live-tools", "user-setup", "calamares", "mavos-installer"]
+LIVE = ["live-boot", "live-boot-initramfs-tools", "live-boot-doc", "live-config-doc", "live-config", "live-config-systemd", "live-tools", "user-setup", "calamares", "mavos-installer"]
 
 
 def say(msg):

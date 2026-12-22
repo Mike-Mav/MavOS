@@ -27,7 +27,7 @@ class VM:
         self.d = tempfile.mkdtemp()
         cmd = ["qemu-system-x86_64", "-m", str(mem), "-smp", "4" if not KVM else "2", "-display", "none", "-vga", "std", "-serial", f"unix:{self.d}/s,server=on,wait=off",
                "-monitor", f"unix:{self.d}/m,server=on,wait=off", "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci"]
-        cmd += ["-enable-kvm", "-cpu", "host"] if KVM else ["-accel", "tcg,thread=multi", "-cpu", "max"]
+        cmd += ["-enable-kvm", "-cpu", "host"] if KVM else ["-accel", "tcg,thread=multi", "-cpu", "max,avx=off"]  # l'AVX émulé fait planter llvmpipe
         if uefi:
             ms = ".ms" if secureboot else ""
             shutil.copy(f"/usr/share/OVMF/OVMF_VARS_4M{ms}.fd", self.d + "/vars")
@@ -207,7 +207,7 @@ def desktop(a):
         r.cmd(vm, "Fond d'écran MavOS", "grep -rl wallpapers/MavOS /home/mavos/.config/plasma-org.kde.plasma.desktop-appletsrc /usr/share/plasma/look-and-feel/org.mavos.desktop", "MavOS|appletsrc")
         for name, cmd, proc in (("terminal", "konsole --profile MavOS", "konsole"), ("fichiers", "dolphin", "dolphin"), ("center", "mavos console open", "firefox"), ("installateur", "sudo -E calamares", "calamares")):
             vm.sh(user(cmd))
-            r.cmd(vm, f"Application ouverte : {name}", f"timeout {40 * SLOW} sh -c 'until pgrep -f {proc}; do sleep 2; done'", r"\d", 60)
+            r.cmd(vm, f"Application ouverte : {name}", f"timeout {40 * SLOW} sh -c 'until pgrep -f [{proc[0]}]{proc[1:]}; do sleep 2; done'", r"\d", 60)
             time.sleep(8 * SLOW)
             shot(name)
         r.cmd(vm, "Aucun plantage", "coredumpctl list --no-pager 2>/dev/null | tail -5; journalctl -b --no-pager -q -g 'segfault|core dumped' | tail -5; test -z \"$(journalctl -b --no-pager -q -g 'segfault|core dumped')\"")

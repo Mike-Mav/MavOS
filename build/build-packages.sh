@@ -17,6 +17,7 @@ for dir in "$ROOT"/packages/*/; do
     find "$w" -type f -exec chmod 644 {} +
     for f in preinst postinst prerm postrm; do [ -f "$w/DEBIAN/$f" ] && chmod 755 "$w/DEBIAN/$f"; done
     [ -d "$w/usr/bin" ] && chmod 755 "$w"/usr/bin/*
+    [ -d "$w/usr/lib/live/config" ] && chmod 755 "$w"/usr/lib/live/config/*
     (cd "$w" && find . -type f -not -path './DEBIAN/*' -printf '%P\0' | sort -z | xargs -0 -r md5sum > DEBIAN/md5sums)
     echo "Installed-Size: $(du -sk --exclude=DEBIAN "$w" | cut -f1)" > "$TMP/size"
     sed -i "/^Architecture:/r $TMP/size" "$w/DEBIAN/control"

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Session live seulement : pas de verrouillage d'écran pendant une installation.
+# Écrit dans la surcouche en mémoire ; le système installé garde le verrouillage.
+[ -d /usr/share/plasma ] || exit 0
+echo -n " mavos"
+mkdir -p /etc/xdg
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /etc/xdg/kscreenlockerrc
