@@ -46,7 +46,13 @@ jobs:
         run: |
           ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
           sudo python3 testing/vm/vmtest.py --log install.log install $ISO disk.qcow2 --uefi --encrypt --lvm
-          sudo python3 testing/vm/vmtest.py --log boot.log boot disk.qcow2 --uefi --encrypt
+          sudo python3 testing/vm/vmtest.py --log boot.log boot disk.qcow2 --uefi --encrypt --secureboot
+      - name: Miroir RAID 1 en BIOS, puis démarrage avec le seul second disque
+        if: matrix.edition == 'server'
+        run: |
+          ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
+          sudo python3 testing/vm/vmtest.py --log raid.log install $ISO a.qcow2 --raid b.qcow2 --fs btrfs
+          sudo python3 testing/vm/vmtest.py --log degraded.log boot b.qcow2 --degraded
       - name: Découper au-delà de 1,9 Gio (limite des Releases)
         run: |
           cd release

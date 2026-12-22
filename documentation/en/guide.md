@@ -10,7 +10,7 @@ sudo dd if=mavos-1.0-server-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsy
 Live session: user `mavos`, password `live`.
 
 ## Install
-Pick "Installer (assistant texte)" in the boot menu, or run `sudo mavos install run`. Nothing is written until you type `EFFACER` (erase). Desktop and Security also ship a graphical installer. Supported: UEFI, Secure Boot, BIOS, LUKS2, LVM, ext4, Btrfs, XFS. Not offered by the installers: software RAID, ZFS.
+Pick "Installer (assistant texte)" in the boot menu, or run `sudo mavos install run`. Nothing is written until you type `EFFACER` (erase). Desktop and Security also ship a graphical installer. Supported: UEFI, Secure Boot, BIOS, two-disk RAID 1 (text and unattended only), LUKS2, LVM, ext4, Btrfs, XFS. Not offered: ZFS, other RAID levels.
 
 Unattended: put `answers.json` on a FAT volume labelled `MAVOS-CFG` and add `mavos.autoinstall` to the kernel command line. **The selected disk is erased without prompting.** See the [French guide](../fr/installation.md) for the keys.
 
