@@ -145,6 +145,12 @@ class Monitoring(Base):
              "temperatures": [{"sensor": "c", "celsius": 40}], "smart": [{"device": "/dev/sda", "healthy": False}], "failed_units": ["a.service"]}
         self.assertEqual([a["metric"] for a in monitoring.evaluate(s, monitoring.DEFAULT)], ["cpu", "disk:/", "smart:/dev/sda", "unit:a.service"])
 
+    def test_degraded_raid(self):
+        core.write("/proc/mdstat", "Personalities : [raid1]\nmd1 : active raid1 vda4[1]\n      23572480 blocks super 1.2 [2/1] [_U]\n\n"
+                   "md0 : active raid1 vda3[1] vdb3[0]\n      1046528 blocks super 1.2 [2/2] [UU]\n")
+        s = {"time": "t", "cpu_percent": 1, "memory": {"percent": 1}, "swap": {"percent": 0}, "disks": [], "temperatures": [], "smart": [], "failed_units": [], "raid": monitoring.raid()}
+        self.assertEqual([a["metric"] for a in monitoring.evaluate(s, monitoring.DEFAULT)], ["raid:md1"])
+
     def test_real_sample(self):
         with mock.patch.dict(os.environ):
             del os.environ["MAVOS_ROOT"]

@@ -56,10 +56,10 @@ class VM:
                     return i, clean[:m.end()]
             try:
                 b = self.s.recv(65536)
-            except socket.timeout:
+            except (socket.timeout, ConnectionError):
                 b = b""
-                if self.p.poll() is not None:
-                    raise SystemExit(f"QEMU s'est arrêté en attendant {pats}")
+            if not b and self.p.poll() is not None:
+                raise SystemExit(f"QEMU s'est arrêté (code {self.p.returncode}) en attendant {pats}")
             self.log.write(b)
             self.log.flush()
             self.buf += self.dec.decode(b).replace("\r", "")
@@ -274,6 +274,8 @@ def boot(a):
         r.cmd(vm, "root verrouillé", "passwd -S root", r"root L")
         if vm.sh("test -e /dev/md0")[0] == 0:
             r.cmd(vm, "Miroir RAID 1", "cat /proc/mdstat", r"\[2/1\]" if a.degraded else r"\[2/2\]")
+        if a.degraded:
+            r.cmd(vm, "Supervision : miroir dégradé signalé", "mavos monitor status", "RAID dégradé")
         if a.encrypt:
             r.cmd(vm, "Chiffrement LUKS2", "cryptsetup status mavos_crypt", "LUKS2")
         if vm.sh("systemctl cat mavos-console.service >/dev/null 2>&1")[0] == 0:

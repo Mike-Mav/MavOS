@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 import time
 
@@ -66,6 +67,18 @@ def smart():
     return out
 
 
+def raid():
+    """Miroirs logiciels : disques présents et attendus, d'après /proc/mdstat."""
+    out, name = [], None
+    for l in (core.read("/proc/mdstat") or "").splitlines():
+        m = re.match(r"(md\S+) : active", l)
+        name = m[1] if m else name
+        m = re.search(r"\[(\d+)/(\d+)\] \[[U_]+\]", l)
+        if m and name:
+            out.append({"device": name, "expected": int(m[1]), "active": int(m[2])})
+    return out
+
+
 def sample(wait=0.5):
     t0, i0 = cpu_times()
     time.sleep(wait)
@@ -81,7 +94,7 @@ def sample(wait=0.5):
             "cpu_percent": round(100 * (1 - (i1 - i0) / (t1 - t0)), 1) if t1 > t0 else None, "load": load,
             "memory": {"total": total, "used": total - avail, "percent": round(100 * (total - avail) / total, 1) if total else None},
             "swap": {"total": st, "used": st - sf, "percent": round(100 * (st - sf) / st, 1) if st else 0},
-            "disks": disks(), "temperatures": temperatures(), "smart": smart(), "failed_units": failed,
+            "disks": disks(), "temperatures": temperatures(), "smart": smart(), "raid": raid(), "failed_units": failed,
             "top": [{"pid": int(x[0]), "cpu": float(x[1]), "mem": float(x[2]), "name": x[3]} for x in top if len(x) == 4]}
 
 
@@ -99,6 +112,9 @@ def evaluate(s, limits):
         over("disk:" + d["mount"], d["percent"], limits["disk_percent"], f"Disque {d['mount']} %")
     for t in s["temperatures"]:
         over("temp:" + t["sensor"], t["celsius"], limits["temperature_c"], f"Température {t['sensor']} °C")
+    for d in s.get("raid", []):
+        if d["active"] < d["expected"]:
+            al.append({"time": s["time"], "metric": "raid:" + d["device"], "message": f"RAID dégradé : {d['device']} n'a plus que {d['active']} disque(s) sur {d['expected']}"})
     for d in s["smart"]:
         if d["healthy"] is False:
             al.append({"time": s["time"], "metric": "smart:" + d["device"], "message": f"SMART : panne annoncée sur {d['device']}"})
