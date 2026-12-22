@@ -27,7 +27,8 @@ lb config --mode debian --distribution trixie --architectures amd64 --archive-ar
 expand() { while IFS= read -r l; do case "$l" in "#include "*) expand "$LIST/${l#\#include }" ;; *) echo "$l" ;; esac; done < "$1"; }
 { expand "$LIST/common.list"; expand "$LIST/$ED.list"; } | grep -v '^#' > config/package-lists/mavos.list.chroot
 "$ROOT/build/build-packages.sh" "$W/repo"
-mkdir -p config/packages.chroot; cp repo/pool/main/*.deb config/packages.chroot/
+mkdir -p config/packages.chroot
+for p in $(python3 "$ROOT/build/closure.py" config/package-lists/mavos.list.chroot); do cp repo/pool/main/"$p"_*.deb config/packages.chroot/; done
 mkdir -p config/includes.chroot_after_packages/etc/mavos; echo "$ED" > config/includes.chroot_after_packages/etc/mavos/edition
 cp "$ROOT"/configs/hooks/*.hook.chroot config/hooks/normal/; chmod +x config/hooks/normal/*
 # Menus de démarrage
