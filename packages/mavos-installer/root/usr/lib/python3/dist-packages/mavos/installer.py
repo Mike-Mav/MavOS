@@ -296,7 +296,14 @@ def finalize(t, efi=None, disk=None):
     gone = [p for p in LIVE if p in have] + sorted(p for p in have if p.startswith("live-task-"))
     # Conserve les dépendances : aucun « autoremove » implicite
     if gone:
-        chroot(t, "apt-get", "purge", "-y", "-o", "APT::Get::AutomaticRemove=false", *gone)
+        # L'initramfs est reconstruit une seule fois, plus bas
+        conf = "/etc/initramfs-tools/update-initramfs.conf"
+        old = open(t + conf).read()
+        twrite(t, conf, "update_initramfs=no\n")
+        try:
+            chroot(t, "apt-get", "purge", "-y", "-o", "APT::Get::AutomaticRemove=false", *gone)
+        finally:
+            twrite(t, conf, old)
     for f in glob.glob(t + "/etc/ssh/ssh_host_*"):
         os.unlink(f)
     if os.path.exists(t + "/usr/bin/ssh-keygen") and "openssh-server" in have:
