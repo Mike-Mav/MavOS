@@ -526,6 +526,10 @@ def cmd_auto(a):
         conf = json.load(open("/run/mavos-cfg/answers.json"))
     c = validate(conf)
     install(c)
+    # Personne n'est devant l'écran : éjecter le support sans attendre la touche Entrée
+    os.makedirs("/etc/live", exist_ok=True)
+    with open("/etc/live/tools.conf", "a") as f:
+        f.write("LIVE_MEDIUM_EJECT_VERBOSE=false\n")
     core.run(["systemctl", "poweroff" if c["poweroff"] else "reboot"])
 
 

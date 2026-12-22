@@ -5,11 +5,12 @@
   vmtest.py install ISO DISQUE [--uefi] [--encrypt] [--fs btrfs] [--lvm]
   vmtest.py boot    DISQUE [--uefi] [--encrypt]  démarre le disque SEUL et le contrôle
   vmtest.py menu    ISO DOSSIER [--uefi]         démarre l'ISO par son propre menu, captures d'écran
+  vmtest.py desktop ISO DOSSIER [--uefi]         session Plasma, applications, captures d'écran
 --secureboot (avec --uefi) : micrologiciel aux clés Microsoft, signatures obligatoires.
 
 Tout passe par la console série. Utilise KVM si présent, sinon l'émulation (lente).
 Le résultat de chaque contrôle provient de la machine testée ; code 1 au moindre échec."""
-import argparse, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import argparse, codecs, json, os, re, shutil, socket, subprocess, sys, tempfile, time
 
 KVM = os.access("/dev/kvm", os.R_OK | os.W_OK)
 SLOW = 1 if KVM else 8
@@ -34,7 +35,7 @@ class VM:
             if ms:
                 cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
         self.p = subprocess.Popen(cmd + args)
-        self.log, self.buf = open(log, "wb"), ""
+        self.log, self.buf, self.dec = open(log, "wb"), "", codecs.getincrementaldecoder("utf-8")("replace")
         for _ in range(100):
             if os.path.exists(self.d + "/s"):
                 break
@@ -61,7 +62,7 @@ class VM:
                     raise SystemExit(f"QEMU s'est arrêté en attendant {pats}")
             self.log.write(b)
             self.log.flush()
-            self.buf += b.decode("utf-8", "replace").replace("\r", "")
+            self.buf += self.dec.decode(b).replace("\r", "")
         raise SystemExit(f"DÉLAI DÉPASSÉ en attendant {pats}\n--- fin de console ---\n{self.buf[-2500:]}")
 
     def send(self, t):
@@ -182,10 +183,49 @@ def live(a):
     return r.done()
 
 
+def desktop(a):
+    """Session Plasma live : écran de connexion, bureau, applications et installateur, avec captures."""
+    os.makedirs(a.out, exist_ok=True)
+    d = extract(a.iso)
+    vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE, "-device", "usb-ehci", "-device", "usb-tablet"], a.log, a.uefi, mem=4096)
+    r = Report()
+
+    def shot(name):
+        vm.screenshot(f"{a.out}/{name}.ppm")
+        subprocess.run(["convert", f"{a.out}/{name}.ppm", f"{a.out}/{name}.png"], check=True)
+        os.unlink(f"{a.out}/{name}.ppm")
+
+    def user(cmd):
+        return f"systemd-run -q --user -M mavos@ {cmd}"
+    try:
+        login(vm, "mavos", "live")
+        r.cmd(vm, "SDDM actif", "systemctl is-active sddm", "^active|\nactive")
+        r.cmd(vm, "Session Plasma ouverte", f"timeout {120 * SLOW} sh -c 'until pgrep -x plasmashell && pgrep -x \"kwin_x11|kwin_wayland\"; do sleep 3; done'", r"\d", 130)
+        time.sleep(15 * SLOW)
+        shot("bureau")
+        r.cmd(vm, "Thème MavOS appliqué", "runuser -u mavos -- env XDG_CONFIG_DIRS=/etc/xdg/mavos:/etc/xdg HOME=/home/mavos kreadconfig6 --file kdeglobals --group General --key ColorScheme", "MavOS")
+        r.cmd(vm, "Fond d'écran MavOS", "grep -rl wallpapers/MavOS /home/mavos/.config/plasma-org.kde.plasma.desktop-appletsrc /usr/share/plasma/look-and-feel/org.mavos.desktop", "MavOS|appletsrc")
+        for name, cmd, proc in (("terminal", "konsole --profile MavOS", "konsole"), ("fichiers", "dolphin", "dolphin"), ("center", "mavos console open", "firefox"), ("installateur", "sudo -E calamares", "calamares")):
+            vm.sh(user(cmd))
+            r.cmd(vm, f"Application ouverte : {name}", f"timeout {40 * SLOW} sh -c 'until pgrep -f {proc}; do sleep 2; done'", r"\d", 60)
+            time.sleep(8 * SLOW)
+            shot(name)
+        r.cmd(vm, "Aucun plantage", "coredumpctl list --no-pager 2>/dev/null | tail -5; journalctl -b --no-pager -q -g 'segfault|core dumped' | tail -5; test -z \"$(journalctl -b --no-pager -q -g 'segfault|core dumped')\"")
+        print("\n".join("        " + l for l in vm.sh("journalctl -b -p err --no-pager -q | tail -25")[1].splitlines()))
+        common(vm, r)
+        console_checks(vm, r)
+    finally:
+        vm.close()
+        shutil.rmtree(d)
+    return r.done()
+
+
 def install(a):
     d = extract(a.iso)
-    conf = {"disk": "/dev/vda", "username": "alice", "password": PASS, "hostname": "essai", "raid_disk": "/dev/vdb" if a.raid else None, "filesystem": a.fs, "lvm": a.lvm, "separate_var": a.lvm,
+    conf = {"disk": "/dev/vda", "username": "alice", "password": PASS, "hostname": "essai", "filesystem": a.fs, "lvm": a.lvm, "separate_var": a.lvm,
             "encrypt": a.encrypt, "passphrase": PHRASE if a.encrypt else None, "swap_mib": 256, "serial_console": True, "poweroff": True}
+    if a.raid:
+        conf["raid_disk"] = "/dev/vdb"
     with open(d + "/answers.json", "w") as f:
         json.dump(conf, f)
     sh("mkfs.vfat", "-C", "-n", "MAVOS-CFG", d + "/cfg.img", "2048")
@@ -265,7 +305,7 @@ def menu(a):
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--log", default="/dev/null", help="copie de la console série")
 s = p.add_subparsers(required=True)
-for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]), ("boot", boot, ["disk"]), ("menu", menu, ["iso", "out"])):
+for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]), ("boot", boot, ["disk"]), ("menu", menu, ["iso", "out"]), ("desktop", desktop, ["iso", "out"])):
     x = s.add_parser(n)
     for v in args:
         x.add_argument(v)

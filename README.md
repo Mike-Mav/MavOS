@@ -31,6 +31,7 @@ L'image, sa somme SHA-256 et la liste de ses paquets arrivent dans `release/`.
 | [Utiliser et administrer](documentation/fr/utilisation.md) | |
 | [Architecture](documentation/fr/architecture.md) | |
 | [Développer](documentation/fr/developpement.md) (API, modules, tests) | |
+| [Notes de version](documentation/fr/notes-de-version.md) | |
 
 ## Règles du projet
 - Rien n'est affiché comme fonctionnel sans l'être : un module non installé n'apparaît pas, une donnée absente est dite absente.
