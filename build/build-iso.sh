@@ -13,7 +13,8 @@ export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=
 VERSION="1.0"; W="${MAVOS_WORK:-$ROOT/build}/work-$ED"
 mkdir -p "$W" "$ROOT/release"; cd "$W"
 lb clean --all >/dev/null 2>&1 || true; rm -rf config
-OPTS=(); [ -n "${MAVOS_APT_OPTIONS:-}" ] && OPTS+=(--apt-options "--yes $MAVOS_APT_OPTIONS")
+OPTS=(); [ -n "${http_proxy:-}" ] && OPTS+=(--apt-http-proxy "$http_proxy")
+[ -n "${MAVOS_APT_OPTIONS:-}" ] && OPTS+=(--apt-options "--yes $MAVOS_APT_OPTIONS")
 [ -n "${MAVOS_COMPRESSION:-}" ] && OPTS+=(--chroot-squashfs-compression-type "$MAVOS_COMPRESSION")
 lb config --mode debian --distribution trixie --architectures amd64 --archive-areas "main contrib non-free-firmware" \
     --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-chroot-security "$SECURITY" \

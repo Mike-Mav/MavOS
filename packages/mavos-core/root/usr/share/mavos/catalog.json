@@ -181,12 +181,14 @@
    "name": "nikto",
    "category": "cybersecurity",
    "group": "vuln",
-   "source": "debian",
-   "packages": [
+   "source": "external",
+   "licence": "GPL-2.0",
+   "summary": "Audit de serveurs web",
+   "url": "https://github.com/sullo/nikto",
+   "note": "Script Perl du projet ; absent de Debian 13",
+   "commands": [
     "nikto"
-   ],
-   "licence": "libre (Debian main)",
-   "summary": "Audit de serveurs web"
+   ]
   },
   {
    "id": "lynis",
@@ -373,12 +375,14 @@
    "name": "wapiti",
    "category": "pentesting",
    "group": "web",
-   "source": "debian",
-   "packages": [
+   "source": "external",
+   "licence": "GPL-2.0",
+   "summary": "Audit d'applications web",
+   "url": "https://wapiti-scanner.github.io/",
+   "note": "Environnement Python isolé (uv) ; absent de Debian 13",
+   "commands": [
     "wapiti"
-   ],
-   "licence": "libre (Debian main)",
-   "summary": "Audit d'applications web"
+   ]
   },
   {
    "id": "zap",
@@ -794,12 +798,14 @@
    "name": "radare2",
    "category": "pentesting",
    "group": "exploit",
-   "source": "debian",
-   "packages": [
-    "radare2"
-   ],
-   "licence": "libre (Debian main)",
-   "summary": "Rétro-ingénierie"
+   "source": "external",
+   "licence": "LGPL-3.0",
+   "summary": "Rétro-ingénierie",
+   "url": "https://github.com/radareorg/radare2/releases",
+   "note": "Paquet .deb fourni par le projet ; absent de Debian 13",
+   "commands": [
+    "r2"
+   ]
   },
   {
    "id": "binwalk",
