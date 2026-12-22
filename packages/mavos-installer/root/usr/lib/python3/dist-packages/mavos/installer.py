@@ -2,7 +2,8 @@
 
 Partitionnement (GPT, démarre en UEFI et en BIOS) :
   1 bios_grub 1 Mio | 2 EFI 512 Mio | 3 /boot 1 Gio ext4 | 4 reste
-  reste = [LUKS2] > [LVM] > racine (ext4, btrfs ou xfs), /home, /var, swap
+  reste = [RAID 1] > [LUKS2] > [LVM] > racine (ext4, btrfs ou xfs), /home, /var, swap
+Avec raid_disk, les deux disques sont identiques et chacun peut démarrer seul.
 L'installateur graphique Calamares appelle « finalize » sur sa propre cible.
 """
 import glob
@@ -21,7 +22,7 @@ SUMMARY = "Installer MavOS sur un disque (assistant ou automatisé)"
 TARGET = "/target"
 MIN_DISK = 12 << 30
 FS = ("ext4", "btrfs", "xfs")
-DEFAULT = {"disk": None, "filesystem": "ext4", "encrypt": False, "passphrase": None, "lvm": False, "separate_home": False, "separate_var": False,
+DEFAULT = {"disk": None, "raid_disk": None, "filesystem": "ext4", "encrypt": False, "passphrase": None, "lvm": False, "separate_home": False, "separate_var": False,
            "swap_mib": 2048, "hostname": "mavos", "username": None, "fullname": "", "password": None, "password_hash": None,
            "locale": "fr_FR.UTF-8", "keymap": "fr", "timezone": "Europe/Paris", "profile": "standard", "ssh": False, "ssh_key": None,
            "roles": [], "extra_packages": [], "serial_console": False, "poweroff": False}
@@ -69,6 +70,12 @@ def validate(c, disks=None, zoneinfo="/usr/share/zoneinfo"):
         err.append(f"disque indisponible : {c['disk']} (possibles : {', '.join(x['path'] for x in disks) or 'aucun'})")
     elif d["size"] < MIN_DISK:
         err.append(f"disque trop petit : {core.human(d['size'])}, minimum {core.human(MIN_DISK)}")
+    if c["raid_disk"]:
+        m = next((x for x in disks if x["path"] == c["raid_disk"]), None)
+        if not m or c["raid_disk"] == c["disk"]:
+            err.append(f"second disque RAID indisponible : {c['raid_disk']}")
+        elif m["size"] < MIN_DISK:
+            err.append(f"second disque trop petit : {core.human(m['size'])}")
     if c["filesystem"] not in FS:
         err.append("système de fichiers : " + ", ".join(FS))
     if c["encrypt"] and len(c["passphrase"] or "") < 12:
@@ -121,20 +128,29 @@ def mkfs(fs, dev, label):
 
 def partition(c):
     """Écrit la table et les systèmes de fichiers. Renvoie les montages pour fstab."""
-    disk, t = c["disk"], TARGET
-    say(f"Partitionnement de {disk}")
-    sh("wipefs", "-aq", disk)
-    sh("sfdisk", "--wipe", "always", "-q", disk, stdin="label: gpt\n"
-       "size=1MiB, type=21686148-6449-6E6F-744E-656564454649\n"
-       "size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=EFI\n"
-       "size=1GiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=boot\n"
-       "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=mavos\n")
-    core.run(["udevadm", "settle"])
-    esp, boot, main = part(disk, 2), part(disk, 3), part(disk, 4)
-    for _ in range(50):
-        if os.path.exists(main):
-            break
-        time.sleep(0.2)
+    t = TARGET
+    disks = [d for d in (c["disk"], c["raid_disk"]) if d]
+    for disk in disks:
+        say(f"Partitionnement de {disk}")
+        sh("wipefs", "-aq", disk)
+        sh("sfdisk", "--wipe", "always", "-q", disk, stdin="label: gpt\n"
+           "size=1MiB, type=21686148-6449-6E6F-744E-656564454649\n"
+           "size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=EFI\n"
+           "size=1GiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=boot\n"
+           "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=mavos\n")
+        core.run(["udevadm", "settle"])
+        for _ in range(50):
+            if os.path.exists(part(disk, 4)):
+                break
+            time.sleep(0.2)
+    esp, boot, main = (part(c["disk"], n) for n in (2, 3, 4))
+    if c["raid_disk"]:
+        say("Miroir RAID 1")
+        for md, n in (("/dev/md0", 3), ("/dev/md1", 4)):
+            sh("mdadm", "--create", md, "--run", "--level=1", "--raid-devices=2", "--metadata=1.2", "--homehost=<none>", *(part(d, n) for d in disks))
+        core.run(["udevadm", "settle"])
+        boot, main = "/dev/md0", "/dev/md1"
+        sh("mkfs.vfat", "-F32", "-n", "EFI2", part(c["raid_disk"], 2))
     sh("mkfs.vfat", "-F32", "-n", "EFI", esp)
     mkfs("ext4", boot, "boot")
     crypttab, base = "", main
@@ -185,7 +201,12 @@ def partition(c):
         os.makedirs(t + m, exist_ok=True)
         sh("mount", dev, t + m)
         tab.append((f"UUID={uuid(dev)}", m, fs, "nodev" + (",nosuid" if m == "/home" else ""), "0 2"))
-    for dev, m, f, o in ((boot, "/boot", "ext4", "nodev,nosuid"), (esp, "/boot/efi", "vfat", "umask=0077")):
+    # En miroir, l'absence d'un disque ne doit pas bloquer le démarrage
+    o = "umask=0077" + (",nofail,x-systemd.device-timeout=10s" if c["raid_disk"] else "")
+    fixed = [(boot, "/boot", "ext4", "nodev,nosuid"), (esp, "/boot/efi", "vfat", o)]
+    if c["raid_disk"]:
+        fixed.append((part(c["raid_disk"], 2), "/boot/efi2", "vfat", o))
+    for dev, m, f, o in fixed:
         os.makedirs(t + m, exist_ok=True)
         sh("mount", dev, t + m)
         tab.append((f"UUID={uuid(dev)}", m, f, o, "0 2"))
@@ -241,6 +262,10 @@ def configure(c, tab, crypttab):
     twrite(t, "/etc/fstab", "# Généré par l'installateur MavOS\n" + "".join("\t".join(x) + "\n" for x in tab))
     if crypttab:
         twrite(t, "/etc/crypttab", crypttab, 0o600)
+    if c["raid_disk"]:
+        twrite(t, "/etc/mdadm/mdadm.conf", "HOMEHOST <ignore>\nMAILADDR root\n" + sh("mdadm", "--detail", "--scan"))
+        twrite(t, "/etc/apt/apt.conf.d/90mavos-esp", "// Recopie la partition EFI sur le second disque du miroir\nDPkg::Post-Invoke { "
+               "\"if mountpoint -q /boot/efi && mountpoint -q /boot/efi2; then rsync -rt --delete /boot/efi/ /boot/efi2/ || true; fi\"; };\n")
     h = c["hostname"]
     twrite(t, "/etc/hostname", h + "\n")
     twrite(t, "/etc/hosts", f"127.0.0.1\tlocalhost\n127.0.1.1\t{h}\n::1\tlocalhost ip6-localhost ip6-loopback\nff02::1\tip6-allnodes\nff02::2\tip6-allrouters\n")
@@ -286,7 +311,7 @@ def configure(c, tab, crypttab):
         chroot(t, "systemctl", "enable", "ssh.service")
 
 
-def finalize(t, efi=None, disk=None):
+def finalize(t, efi=None, disk=None, mirror=None):
     """Transforme l'image live copiée en système autonome et installe GRUB.
 
     Suppose /dev, /proc, /sys et /run déjà montés dans la cible."""
@@ -327,15 +352,19 @@ def finalize(t, efi=None, disk=None):
     # imposé par Secure Boot. L'entrée du firmware, elle, s'appelle MavOS.
     if os.path.ismount(t + "/boot/efi"):
         chroot(t, "grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi", "--bootloader-id=debian", "--no-nvram", "--force-extra-removable")
+        if mirror:
+            sh("rsync", "-rt", "--delete", t + "/boot/efi/", t + "/boot/efi2/")
         if efi:
             esp = core.run(["findmnt", "-no", "SOURCE", t + "/boot/efi"]).out.strip()
             m = re.search(r"(\d+)$", esp)
             loader = "shimx64.efi" if os.path.exists(t + "/boot/efi/EFI/debian/shimx64.efi") else "grubx64.efi"
-            core.run(["efibootmgr", "-q", "-c", "-d", disk, "-p", m[1], "-L", "MavOS", "-l", f"\\EFI\\debian\\{loader}"])
-    if not efi or bios_part(disk):
-        r = chroot(t, "grub-install", "--target=i386-pc", "--recheck", disk, check=not efi)
-        if not r.ok:
-            say("Démarrage BIOS non installé (machine UEFI) : " + r.err.strip()[-200:])
+            for d, label in ([(mirror, "MavOS (miroir)")] if mirror else []) + [(disk, "MavOS")]:
+                core.run(["efibootmgr", "-q", "-c", "-d", d, "-p", m[1], "-L", label, "-l", f"\\EFI\\debian\\{loader}"])
+    for d in filter(None, (disk, mirror)):
+        if not efi or bios_part(d):
+            r = chroot(t, "grub-install", "--target=i386-pc", "--recheck", d, check=not efi)
+            if not r.ok:
+                say(f"Démarrage BIOS non installé sur {d} (machine UEFI) : " + r.err.strip()[-200:])
     chroot(t, "update-grub")
 
 
@@ -376,7 +405,7 @@ def install(c):
                 conf.setdefault("rules", []).extend({"direction": "in", "action": "accept", **p, "comment": f"role:{r}"}
                                                     for r in c["roles"] for p in core.catalog()["roles"][r]["ports"])
                 twrite(TARGET, "/etc/mavos/firewall.json", json.dumps(conf, indent=2) + "\n", 0o640)
-        finalize(TARGET, disk=c["disk"])
+        finalize(TARGET, disk=c["disk"], mirror=c["raid_disk"])
         core.run(["sync"])
     finally:
         bind(TARGET, on=False)
@@ -385,6 +414,8 @@ def install(c):
             core.run(["vgchange", "-an", "mavos"])
         if c["encrypt"]:
             core.run(["cryptsetup", "close", "mavos_crypt"])
+        if c["raid_disk"]:
+            core.run(["mdadm", "--stop", "/dev/md0", "/dev/md1"])
     say("INSTALLATION TERMINÉE")
 
 
@@ -427,6 +458,9 @@ def wizard():
     if not disks:
         raise core.MavosError(f"aucun disque d'au moins {core.human(MIN_DISK)}")
     c = {"disk": dialog("menu", "Sur quel disque installer ? Tout son contenu sera effacé.", *[(d["path"], f"{core.human(d['size'])}  {d['model']}") for d in disks])}
+    others = [d for d in disks if d["path"] != c["disk"]]
+    if others and dialog("yesno", "Dupliquer le système sur un second disque (RAID 1) ?\n\nLa machine continue de fonctionner si l'un des deux tombe en panne. Le contenu du second disque sera aussi effacé.", default=False):
+        c["raid_disk"] = dialog("menu", "Second disque du miroir (sera effacé)", *[(d["path"], f"{core.human(d['size'])}  {d['model']}") for d in others])
     c["locale"] = dialog("menu", "Langue", ("fr_FR.UTF-8", "Français (France)"), ("fr_BE.UTF-8", "Français (Belgique)"), ("fr_CA.UTF-8", "Français (Canada)"),
                          ("fr_CH.UTF-8", "Français (Suisse)"), ("en_US.UTF-8", "English (US)"), ("en_GB.UTF-8", "English (UK)"))
     c["keymap"] = dialog("menu", "Clavier", ("fr", "Français (AZERTY)"), ("be", "Belge"), ("ch", "Suisse"), ("ca", "Canadien"), ("us", "Américain (QWERTY)"), ("gb", "Britannique"))
@@ -451,8 +485,9 @@ def wizard():
     from mavos import profile
     c["profile"] = dialog("menu", "Mode de sécurité", *[(k, v["summary"]) for k, v in profile.PROFILES.items()], default="standard")
     c = validate(c)
-    recap = f"Disque : {c['disk']}\nFichiers : {c['filesystem']}{' + LVM' if c['lvm'] else ''}{' + LUKS2' if c['encrypt'] else ''}\nCompte : {c['username']}@{c['hostname']}\nMode : {c['profile']}"
-    if dialog("inputbox", f"{recap}\n\nTapez EFFACER pour effacer {c['disk']} et installer.") != "EFFACER":
+    target = c["disk"] + (f" et {c['raid_disk']}" if c["raid_disk"] else "")
+    recap = f"Disque : {target}{' (RAID 1)' if c['raid_disk'] else ''}\nFichiers : {c['filesystem']}{' + LVM' if c['lvm'] else ''}{' + LUKS2' if c['encrypt'] else ''}\nCompte : {c['username']}@{c['hostname']}\nMode : {c['profile']}"
+    if dialog("inputbox", f"{recap}\n\nTapez EFFACER pour effacer {target} et installer.") != "EFFACER":
         raise core.MavosError("installation annulée, aucun disque modifié")
     return c
 
@@ -461,7 +496,7 @@ def cmd_run(a):
     core.need_root()
     if a.config:
         c = validate(json.load(open(a.config)))
-        if not core.confirm(f"TOUT le contenu de {c['disk']} sera effacé.", a.yes, word="EFFACER"):
+        if not core.confirm(f"TOUT le contenu de {' et '.join(filter(None, (c['disk'], c['raid_disk'])))} sera effacé.", a.yes, word="EFFACER"):
             return 1
     else:
         c = wizard()

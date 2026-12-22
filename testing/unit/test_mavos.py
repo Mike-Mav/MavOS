@@ -426,6 +426,13 @@ class Installer(Base):
         with self.assertRaises(core.MavosError):
             installer.validate(self.OK, [{"path": "/dev/vda", "size": 4 << 30}])
 
+    def test_raid_disk(self):
+        two = self.DISK + [{"path": "/dev/vdb", "size": 40 << 30, "model": "t"}, {"path": "/dev/vdc", "size": 1 << 30, "model": "t"}]
+        self.assertEqual(installer.validate({**self.OK, "raid_disk": "/dev/vdb"}, two)["raid_disk"], "/dev/vdb")
+        for d in ("/dev/vda", "/dev/vdc", "/dev/vdz"):
+            with self.assertRaises(core.MavosError):
+                installer.validate({**self.OK, "raid_disk": d}, two)
+
     def test_partition_names(self):
         self.assertEqual((installer.part("/dev/nvme0n1", 2), installer.part("/dev/sda", 2)), ("/dev/nvme0n1p2", "/dev/sda2"))
 

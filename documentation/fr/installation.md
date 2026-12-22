@@ -28,12 +28,13 @@ Le menu propose d'essayer MavOS sans rien installer, de lancer l'assistant texte
 - **Assistant texte** (toutes les éditions) : entrée « Installer » du menu, ou `sudo mavos install run`. Il n'écrit rien avant que vous ayez tapé `EFFACER`.
 - **Assistant graphique** (Desktop, Security) : « Installer MavOS » dans le menu des applications.
 
-Partitions créées : EFI 512 Mio, `/boot` 1 Gio, puis le reste. Options : LUKS2, LVM, ext4 / Btrfs / XFS, `/home` et `/var` séparés (avec LVM), swap, console série.
+Partitions créées : EFI 512 Mio, `/boot` 1 Gio, puis le reste. Options : RAID 1, LUKS2, LVM, ext4 / Btrfs / XFS, `/home` et `/var` séparés (avec LVM), swap, console série.
 
 | Choix | Effet |
 |---|---|
 | LUKS2 | Phrase demandée à chaque démarrage. Perdue, les données sont irrécupérables. |
 | Btrfs | Sous-volumes et `mavos backup snapshot`. |
+| RAID 1 | Second disque identique : chacun peut démarrer seul. Ne remplace pas une sauvegarde. |
 | LVM | Volumes redimensionnables ; nécessaire pour séparer `/home` ou `/var`. |
 
 L'installation n'a pas besoin de réseau, sauf si vous ajoutez des rôles ou des paquets.
@@ -42,13 +43,13 @@ L'installation n'a pas besoin de réseau, sauf si vous ajoutez des rôles ou des
 Créez un petit volume FAT nommé `MAVOS-CFG` contenant `answers.json`, puis ajoutez `mavos.autoinstall` à la ligne du noyau (touche `e` du menu). **Le disque désigné est effacé sans question.** On peut aussi utiliser `mavos.autoinstall=https://serveur/answers.json`.
 ```json
 {"disk": "/dev/nvme0n1", "username": "alice", "password_hash": "$y$…", "hostname": "srv1",
- "filesystem": "ext4", "lvm": true, "separate_var": true, "encrypt": true, "passphrase": "au moins douze caractères",
+ "raid_disk": null, "filesystem": "ext4", "lvm": true, "separate_var": true, "encrypt": true, "passphrase": "au moins douze caractères",
  "ssh": true, "ssh_key": "ssh-ed25519 AAAA… alice", "profile": "server", "serial_console": true, "roles": ["web"]}
 ```
 Empreinte de mot de passe : `mkpasswd -m yescrypt`. Le fichier contient des secrets : effacez-le ensuite.
 
 ## Limites
-- RAID logiciel et ZFS ne sont pas proposés par les assistants.
+- RAID : miroir RAID 1 de deux disques seulement (assistant texte et installation automatisée). ZFS n'est pas proposé.
 - Les partitions existantes ne sont conservées que par le partitionnement manuel de l'assistant graphique.
 
 ## Après l'installation

@@ -184,17 +184,20 @@ def live(a):
 
 def install(a):
     d = extract(a.iso)
-    conf = {"disk": "/dev/vda", "username": "alice", "password": PASS, "hostname": "essai", "filesystem": a.fs, "lvm": a.lvm, "separate_var": a.lvm,
+    conf = {"disk": "/dev/vda", "username": "alice", "password": PASS, "hostname": "essai", "raid_disk": "/dev/vdb" if a.raid else None, "filesystem": a.fs, "lvm": a.lvm, "separate_var": a.lvm,
             "encrypt": a.encrypt, "passphrase": PHRASE if a.encrypt else None, "swap_mib": 256, "serial_console": True, "poweroff": True}
     with open(d + "/answers.json", "w") as f:
         json.dump(conf, f)
     sh("mkfs.vfat", "-C", "-n", "MAVOS-CFG", d + "/cfg.img", "2048")
     sh("mcopy", "-i", d + "/cfg.img", d + "/answers.json", "::answers.json")
-    if os.path.exists(a.disk):
-        sys.exit(f"{a.disk} existe déjà")
-    sh("qemu-img", "create", "-f", "qcow2", a.disk, "24G")
+    drives = []
+    for f in filter(None, (a.disk, a.raid)):
+        if os.path.exists(f):
+            sys.exit(f"{f} existe déjà")
+        sh("qemu-img", "create", "-f", "qcow2", f, "24G")
+        drives += ["-drive", f"file={f},if=virtio,cache=unsafe"]
     vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE + " mavos.autoinstall",
-             "-drive", f"file={a.disk},if=virtio,cache=unsafe", "-drive", f"file={d}/cfg.img,format=raw,readonly=on,if=virtio"], a.log, a.uefi)
+             *drives, "-drive", f"file={d}/cfg.img,format=raw,readonly=on,if=virtio"], a.log, a.uefi)
     r = Report()
     try:
         i, out = vm.wait("INSTALLATION TERMINÉE", r"mavos : [^\n]+", "Failed to start mavos-autoinstall", timeout=900)
@@ -209,7 +212,7 @@ def install(a):
 
 def boot(a):
     """Démarre le disque par son propre GRUB, sans ISO ni noyau fourni."""
-    vm = VM(["-drive", f"file={a.disk},if=virtio,snapshot=on"], a.log, a.uefi, secureboot=a.secureboot)
+    vm = VM([x for f in filter(None, (a.disk, a.second)) for x in ("-drive", f"file={f},if=virtio,snapshot=on")], a.log, a.uefi, secureboot=a.secureboot)
     r = Report()
     try:
         if a.encrypt:
@@ -229,6 +232,8 @@ def boot(a):
         r.cmd(vm, "Swap active", "swapon --show --noheadings", r"\d")
         r.cmd(vm, "Compte administrateur", "id alice", "sudo")
         r.cmd(vm, "root verrouillé", "passwd -S root", r"root L")
+        if vm.sh("test -e /dev/md0")[0] == 0:
+            r.cmd(vm, "Miroir RAID 1", "cat /proc/mdstat", r"\[2/1\]" if a.degraded else r"\[2/2\]")
         if a.encrypt:
             r.cmd(vm, "Chiffrement LUKS2", "cryptsetup status mavos_crypt", "LUKS2")
         if vm.sh("systemctl cat mavos-console.service >/dev/null 2>&1")[0] == 0:
@@ -269,6 +274,11 @@ for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]
     x.add_argument("--lvm", action="store_true")
     x.add_argument("--fs", default="" if n == "boot" else "ext4")
     x.add_argument("--secureboot", action="store_true")
+    if n == "install":
+        x.add_argument("--raid", help="second disque, pour un miroir RAID 1")
+    if n == "boot":
+        x.add_argument("--with", dest="second", help="second disque du miroir")
+        x.add_argument("--degraded", action="store_true", help="un seul disque du miroir est présent")
     if n == "menu":
         x.add_argument("--mem", type=int, default=3072)
         x.add_argument("--keys", nargs="*", default=["ret"], help="touche envoyée après chaque capture (noms QEMU)")
