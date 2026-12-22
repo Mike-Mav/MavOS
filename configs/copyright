@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: MavOS
+Source: https://github.com/mike-mav/mavos
+
+Files: *
+Copyright: 2026 MavOS Project
+License: GPL-3.0-or-later
+ Le texte complet se trouve dans /usr/share/common-licenses/GPL-3.
+
+Files: usr/share/mavos/console/world.json
+Copyright: Natural Earth
+License: public-domain
+ Données cartographiques Natural Earth, placées dans le domaine public.

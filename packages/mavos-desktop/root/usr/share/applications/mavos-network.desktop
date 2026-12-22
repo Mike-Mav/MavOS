@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS Network Tools
+Name[fr]=MavOS Outils réseau
+Exec=konsole --profile MavOS-network
+Icon=network-wired
+Terminal=false
+Categories=System;X-MavOS;

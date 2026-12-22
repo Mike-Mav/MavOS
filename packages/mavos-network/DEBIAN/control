@@ -1,0 +1,11 @@
+Package: mavos-network
+Version: 1.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: mavos-core (>= 1.0), iproute2, network-manager, iputils-ping
+Recommends: mtr-tiny, traceroute, tcpdump, bind9-dnsutils, iperf3, wireguard-tools, network-manager-openvpn, ethtool
+Description: MavOS - réseau
+ État, configuration (VLAN, ponts, VPN, routes) et diagnostic.

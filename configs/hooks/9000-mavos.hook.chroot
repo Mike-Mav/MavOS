@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+# Services présents mais arrêtés tant que l'administrateur ne les demande pas
+for u in libvirtd.service virtlogd.service podman.service smbd.service nmbd.service winbind.service cups-browsed.service; do
+    systemctl disable "$u" 2>/dev/null || true
+done
+[ "$(cat /etc/mavos/edition)" = server ] || systemctl disable ssh.service ssh.socket 2>/dev/null || true
+# Profil appliqué ici si le postinst n'a pas pu régler le noyau de la machine de construction
+[ -e /etc/mavos/profile.json ] || mavos profile set standard
+[ "$(cat /etc/mavos/edition)" = recovery ] && systemctl disable mavos-audit.timer 2>/dev/null || true
+apt-get clean
+rm -f /etc/ssh/ssh_host_* /etc/mavos/console.token

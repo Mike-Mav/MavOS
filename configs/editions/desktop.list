@@ -1,0 +1,10 @@
+# Desktop : Plasma et installateur graphique
+mavos-desktop
+mavos-soc
+mavos-virtualization
+calamares
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+firmware-amd-graphics
+firmware-intel-graphics
+firmware-sof-signed

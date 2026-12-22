@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde MavOS planifiée
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

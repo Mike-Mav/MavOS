@@ -1,10 +1,11 @@
 Package: mavos-core
-Version: 0.1.0
-Section: metapackages
+Version: 1.0.0
+Section: admin
 Priority: optional
-Architecture: amd64
-Maintainer: MavOS Project <dev@mavos.invalid>
-Depends: systemd-sysv, sudo, locales, apt, gnupg, nftables, apparmor, auditd, fail2ban, lynis, aide, clamav, openssh-server, cryptsetup, lvm2
-Description: MavOS core system and hardening baseline
- Common socle for Desktop and Server editions: secure defaults,
- package policy, logging (journald+rsyslog) and update sources.
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: python3 (>= 3.11), apt, sudo, passwd, iproute2, systemd-sysv, kmod, procps, openssl, apparmor, unattended-upgrades
+Recommends: auditd, needrestart, bash-completion
+Description: MavOS - socle commun et commande mavos
+ Identité du système, modes de sécurité, comptes et bibliothèque des modules.

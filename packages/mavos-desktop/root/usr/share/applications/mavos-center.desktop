@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS Center
+Name[fr]=MavOS Center
+Exec=mavos console open
+Icon=mavos
+Terminal=false
+Categories=System;Security;Monitor;X-MavOS;

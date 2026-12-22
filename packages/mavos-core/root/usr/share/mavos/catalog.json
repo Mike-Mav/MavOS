@@ -1,0 +1,1918 @@
+{
+ "tools": [
+  {
+   "id": "nmap",
+   "name": "nmap",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "nmap"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Découverte d'hôtes, ports et services"
+  },
+  {
+   "id": "masscan",
+   "name": "masscan",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "masscan"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Balayage de ports à grande échelle"
+  },
+  {
+   "id": "netdiscover",
+   "name": "netdiscover",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "netdiscover"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Découverte ARP"
+  },
+  {
+   "id": "arp-scan",
+   "name": "arp-scan",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "arp-scan"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Inventaire du réseau local"
+  },
+  {
+   "id": "dnsrecon",
+   "name": "dnsrecon",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "dnsrecon"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Énumération DNS"
+  },
+  {
+   "id": "sublist3r",
+   "name": "sublist3r",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "sublist3r"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Énumération de sous-domaines"
+  },
+  {
+   "id": "whatweb",
+   "name": "whatweb",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "whatweb"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Technologies d'un site web"
+  },
+  {
+   "id": "whois",
+   "name": "whois",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "whois"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Enregistrements de domaines"
+  },
+  {
+   "id": "dig",
+   "name": "dig",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "bind9-dnsutils"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Requêtes DNS"
+  },
+  {
+   "id": "traceroute",
+   "name": "traceroute",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "debian",
+   "packages": [
+    "traceroute"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Chemin réseau"
+  },
+  {
+   "id": "amass",
+   "name": "amass",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "external",
+   "commands": [
+    "amass"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://github.com/owasp-amass/amass",
+   "summary": "Cartographie de surface d'attaque",
+   "note": "Binaire publié par OWASP avec sommes de contrôle"
+  },
+  {
+   "id": "subfinder",
+   "name": "subfinder",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "external",
+   "commands": [
+    "subfinder"
+   ],
+   "licence": "MIT",
+   "url": "https://github.com/projectdiscovery/subfinder",
+   "summary": "Sous-domaines par sources passives",
+   "note": "go install ou binaire signé de l'éditeur"
+  },
+  {
+   "id": "theharvester",
+   "name": "theharvester",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "external",
+   "commands": [
+    "theHarvester"
+   ],
+   "licence": "GPL-2.0",
+   "url": "https://github.com/laramies/theHarvester",
+   "summary": "Recherche en sources ouvertes",
+   "note": "Installer dans un environnement Python isolé (uv)"
+  },
+  {
+   "id": "rustscan",
+   "name": "rustscan",
+   "category": "pentesting",
+   "group": "recon",
+   "source": "external",
+   "commands": [
+    "rustscan"
+   ],
+   "licence": "GPL-3.0",
+   "url": "https://github.com/bee-san/RustScan",
+   "summary": "Balayage de ports rapide",
+   "note": "Paquet .deb fourni par le projet"
+  },
+  {
+   "id": "nikto",
+   "name": "nikto",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "debian",
+   "packages": [
+    "nikto"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit de serveurs web"
+  },
+  {
+   "id": "lynis",
+   "name": "lynis",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "debian",
+   "packages": [
+    "lynis"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit de durcissement du système local"
+  },
+  {
+   "id": "debsecan",
+   "name": "debsecan",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "debian",
+   "packages": [
+    "debsecan"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "CVE des paquets installés"
+  },
+  {
+   "id": "nuclei",
+   "name": "nuclei",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "nuclei"
+   ],
+   "licence": "MIT",
+   "url": "https://github.com/projectdiscovery/nuclei",
+   "summary": "Contrôles de vulnérabilités par modèles",
+   "note": "go install ou binaire de l'éditeur"
+  },
+  {
+   "id": "trivy",
+   "name": "trivy",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "trivy"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://trivy.dev/",
+   "summary": "Images de conteneurs, dépôts, SBOM",
+   "note": "Dépôt APT signé d'Aqua Security"
+  },
+  {
+   "id": "grype",
+   "name": "grype",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "grype"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://github.com/anchore/grype",
+   "summary": "Vulnérabilités d'images et SBOM",
+   "note": "Binaire de l'éditeur"
+  },
+  {
+   "id": "dependency-check",
+   "name": "dependency-check",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "dependency-check"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://owasp.org/www-project-dependency-check/",
+   "summary": "Dépendances vulnérables",
+   "note": "Archive Java d'OWASP"
+  },
+  {
+   "id": "greenbone",
+   "name": "greenbone",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "gvmd"
+   ],
+   "licence": "AGPL-3.0",
+   "url": "https://greenbone.github.io/docs/latest/",
+   "summary": "OpenVAS / Greenbone Community Edition",
+   "note": "Conteneurs officiels : 8 Gio de RAM conseillés"
+  },
+  {
+   "id": "nessus",
+   "name": "nessus",
+   "category": "cybersecurity",
+   "group": "vuln",
+   "source": "external",
+   "commands": [
+    "nessuscli"
+   ],
+   "licence": "PROPRIÉTAIRE",
+   "url": "https://www.tenable.com/products/nessus/nessus-essentials",
+   "summary": "Nessus Essentials",
+   "note": "Compte Tenable et acceptation de licence requis ; redistribution interdite"
+  },
+  {
+   "id": "sqlmap",
+   "name": "sqlmap",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "sqlmap"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Test d'injections SQL"
+  },
+  {
+   "id": "gobuster",
+   "name": "gobuster",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "gobuster"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Découverte de chemins et sous-domaines"
+  },
+  {
+   "id": "ffuf",
+   "name": "ffuf",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "ffuf"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Fuzzing HTTP"
+  },
+  {
+   "id": "dirsearch",
+   "name": "dirsearch",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "dirsearch"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Découverte de répertoires"
+  },
+  {
+   "id": "testssl",
+   "name": "testssl",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "testssl.sh"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit TLS"
+  },
+  {
+   "id": "sslscan",
+   "name": "sslscan",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "sslscan"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Suites et versions TLS"
+  },
+  {
+   "id": "wapiti",
+   "name": "wapiti",
+   "category": "pentesting",
+   "group": "web",
+   "source": "debian",
+   "packages": [
+    "wapiti"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit d'applications web"
+  },
+  {
+   "id": "zap",
+   "name": "zap",
+   "category": "pentesting",
+   "group": "web",
+   "source": "external",
+   "commands": [
+    "zaproxy",
+    "zap.sh"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://www.zaproxy.org/download/",
+   "summary": "Proxy d'audit web ZAP",
+   "note": "Installateur officiel ou Flatpak org.zaproxy.ZAP"
+  },
+  {
+   "id": "burp",
+   "name": "burp",
+   "category": "pentesting",
+   "group": "web",
+   "source": "external",
+   "commands": [
+    "BurpSuiteCommunity"
+   ],
+   "licence": "PROPRIÉTAIRE",
+   "url": "https://portswigger.net/burp/communitydownload",
+   "summary": "Burp Suite Community",
+   "note": "Licence PortSwigger à accepter ; redistribution interdite"
+  },
+  {
+   "id": "feroxbuster",
+   "name": "feroxbuster",
+   "category": "pentesting",
+   "group": "web",
+   "source": "external",
+   "commands": [
+    "feroxbuster"
+   ],
+   "licence": "MIT",
+   "url": "https://github.com/epi052/feroxbuster",
+   "summary": "Découverte de contenu récursive",
+   "note": "Paquet .deb fourni par le projet"
+  },
+  {
+   "id": "wpscan",
+   "name": "wpscan",
+   "category": "pentesting",
+   "group": "web",
+   "source": "external",
+   "commands": [
+    "wpscan"
+   ],
+   "licence": "LICENCE PUBLIQUE WPSCAN (usage commercial restreint)",
+   "url": "https://wpscan.com/",
+   "summary": "Audit WordPress",
+   "note": "gem install wpscan ; jeton API pour les vulnérabilités"
+  },
+  {
+   "id": "sslyze",
+   "name": "sslyze",
+   "category": "pentesting",
+   "group": "web",
+   "source": "external",
+   "commands": [
+    "sslyze"
+   ],
+   "licence": "AGPL-3.0",
+   "url": "https://github.com/nabla-c0d3/sslyze",
+   "summary": "Audit TLS",
+   "note": "Environnement Python isolé (uv)"
+  },
+  {
+   "id": "wireshark",
+   "name": "wireshark",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "wireshark"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Analyse de paquets graphique"
+  },
+  {
+   "id": "tshark",
+   "name": "tshark",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "tshark"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Analyse de paquets en terminal"
+  },
+  {
+   "id": "tcpdump",
+   "name": "tcpdump",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "tcpdump"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Capture de paquets"
+  },
+  {
+   "id": "suricata",
+   "name": "suricata",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "suricata"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Détection d'intrusions réseau"
+  },
+  {
+   "id": "scapy",
+   "name": "scapy",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "python3-scapy"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Manipulation de paquets en Python"
+  },
+  {
+   "id": "ettercap",
+   "name": "ettercap",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "ettercap-text-only"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Interception (laboratoire autorisé)"
+  },
+  {
+   "id": "bettercap",
+   "name": "bettercap",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "bettercap"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Reconnaissance et interception (laboratoire autorisé)"
+  },
+  {
+   "id": "iperf3",
+   "name": "iperf3",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "iperf3"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Mesure de débit"
+  },
+  {
+   "id": "mtr",
+   "name": "mtr",
+   "category": "network",
+   "group": "network",
+   "source": "debian",
+   "packages": [
+    "mtr-tiny"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Latence et pertes par saut"
+  },
+  {
+   "id": "zeek",
+   "name": "zeek",
+   "category": "network",
+   "group": "network",
+   "source": "external",
+   "commands": [
+    "zeek"
+   ],
+   "licence": "BSD-3-Clause",
+   "url": "https://docs.zeek.org/en/master/install.html",
+   "summary": "Analyse et journalisation du trafic",
+   "note": "Dépôt binaire officiel du projet Zeek"
+  },
+  {
+   "id": "snort",
+   "name": "snort",
+   "category": "network",
+   "group": "network",
+   "source": "external",
+   "commands": [
+    "snort"
+   ],
+   "licence": "GPL-2.0 (règles sous licence Cisco)",
+   "url": "https://www.snort.org/downloads",
+   "summary": "Détection d'intrusions",
+   "note": "Snort 3 se compile ; Suricata est fourni par défaut"
+  },
+  {
+   "id": "john",
+   "name": "john",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "john"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit de robustesse de mots de passe"
+  },
+  {
+   "id": "hashcat",
+   "name": "hashcat",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "hashcat"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit d'empreintes sur GPU"
+  },
+  {
+   "id": "hydra",
+   "name": "hydra",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "hydra"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Test d'authentification réseau autorisé"
+  },
+  {
+   "id": "cewl",
+   "name": "cewl",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "cewl"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Listes de mots depuis un site"
+  },
+  {
+   "id": "crunch",
+   "name": "crunch",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "crunch"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Générateur de listes"
+  },
+  {
+   "id": "hashid",
+   "name": "hashid",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "hashid"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Identification de type d'empreinte"
+  },
+  {
+   "id": "ophcrack",
+   "name": "ophcrack",
+   "category": "pentesting",
+   "group": "passwords",
+   "source": "debian",
+   "packages": [
+    "ophcrack-cli"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit d'empreintes Windows"
+  },
+  {
+   "id": "impacket",
+   "name": "impacket",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "debian",
+   "packages": [
+    "python3-impacket"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Protocoles Windows en Python"
+  },
+  {
+   "id": "smbclient",
+   "name": "smbclient",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "debian",
+   "packages": [
+    "smbclient"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Client SMB"
+  },
+  {
+   "id": "ldapsearch",
+   "name": "ldapsearch",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "debian",
+   "packages": [
+    "ldap-utils"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Requêtes LDAP"
+  },
+  {
+   "id": "bloodhound",
+   "name": "bloodhound",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "external",
+   "commands": [
+    "bloodhound-cli"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://bloodhound.specterops.io/",
+   "summary": "Cartographie des relations AD",
+   "note": "Conteneurs officiels BloodHound CE"
+  },
+  {
+   "id": "netexec",
+   "name": "netexec",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "external",
+   "commands": [
+    "nxc"
+   ],
+   "licence": "BSD-2-Clause",
+   "url": "https://www.netexec.wiki/",
+   "summary": "Audit de réseaux Windows",
+   "note": "Environnement Python isolé (uv)"
+  },
+  {
+   "id": "kerbrute",
+   "name": "kerbrute",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "external",
+   "commands": [
+    "kerbrute"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://github.com/ropnop/kerbrute",
+   "summary": "Audit Kerberos",
+   "note": "Binaire du projet"
+  },
+  {
+   "id": "enum4linux-ng",
+   "name": "enum4linux-ng",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "external",
+   "commands": [
+    "enum4linux-ng"
+   ],
+   "licence": "GPL-3.0",
+   "url": "https://github.com/cddmp/enum4linux-ng",
+   "summary": "Énumération SMB",
+   "note": "Script Python du projet"
+  },
+  {
+   "id": "evil-winrm",
+   "name": "evil-winrm",
+   "category": "pentesting",
+   "group": "ad",
+   "source": "external",
+   "commands": [
+    "evil-winrm"
+   ],
+   "licence": "LGPL-3.0",
+   "url": "https://github.com/Hackplayers/evil-winrm",
+   "summary": "Shell WinRM",
+   "note": "gem install evil-winrm"
+  },
+  {
+   "id": "gdb",
+   "name": "gdb",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "debian",
+   "packages": [
+    "gdb"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Débogueur"
+  },
+  {
+   "id": "radare2",
+   "name": "radare2",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "debian",
+   "packages": [
+    "radare2"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Rétro-ingénierie"
+  },
+  {
+   "id": "binwalk",
+   "name": "binwalk",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "debian",
+   "packages": [
+    "binwalk"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Analyse de firmwares"
+  },
+  {
+   "id": "metasploit",
+   "name": "metasploit",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "external",
+   "commands": [
+    "msfconsole"
+   ],
+   "licence": "BSD-3-Clause",
+   "url": "https://docs.metasploit.com/docs/using-metasploit/getting-started/nightly-installers.html",
+   "summary": "Validation de vulnérabilités en laboratoire",
+   "note": "Dépôt APT officiel Rapid7"
+  },
+  {
+   "id": "searchsploit",
+   "name": "searchsploit",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "external",
+   "commands": [
+    "searchsploit"
+   ],
+   "licence": "GPL-2.0",
+   "url": "https://www.exploit-db.com/searchsploit",
+   "summary": "Recherche locale dans Exploit-DB",
+   "note": "Dépôt Git du projet"
+  },
+  {
+   "id": "ghidra",
+   "name": "ghidra",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "external",
+   "commands": [
+    "ghidraRun"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://github.com/NationalSecurityAgency/ghidra/releases",
+   "summary": "Décompilation",
+   "note": "Archive officielle ; demande un JDK 21"
+  },
+  {
+   "id": "rizin",
+   "name": "rizin",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "external",
+   "commands": [
+    "rizin"
+   ],
+   "licence": "LGPL-3.0",
+   "url": "https://rizin.re/",
+   "summary": "Rétro-ingénierie",
+   "note": "Paquets du projet"
+  },
+  {
+   "id": "pwndbg",
+   "name": "pwndbg",
+   "category": "pentesting",
+   "group": "exploit",
+   "source": "external",
+   "commands": [
+    "pwndbg"
+   ],
+   "licence": "MIT",
+   "url": "https://github.com/pwndbg/pwndbg",
+   "summary": "Extension de gdb",
+   "note": "Paquet .deb fourni par le projet"
+  },
+  {
+   "id": "sleuthkit",
+   "name": "sleuthkit",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "sleuthkit"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Analyse de systèmes de fichiers"
+  },
+  {
+   "id": "exiftool",
+   "name": "exiftool",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "libimage-exiftool-perl"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Métadonnées"
+  },
+  {
+   "id": "foremost",
+   "name": "foremost",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "foremost"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Récupération de fichiers"
+  },
+  {
+   "id": "scalpel",
+   "name": "scalpel",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "scalpel"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Récupération de fichiers"
+  },
+  {
+   "id": "yara",
+   "name": "yara",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "yara"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Recherche par signatures"
+  },
+  {
+   "id": "clamav",
+   "name": "clamav",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "clamav"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Antivirus"
+  },
+  {
+   "id": "testdisk",
+   "name": "testdisk",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "testdisk"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Récupération de partitions"
+  },
+  {
+   "id": "plaso",
+   "name": "plaso",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "python3-plaso"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Chronologies"
+  },
+  {
+   "id": "dc3dd",
+   "name": "dc3dd",
+   "category": "forensics",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "dc3dd"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Acquisition avec empreinte"
+  },
+  {
+   "id": "autopsy",
+   "name": "autopsy",
+   "category": "forensics",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "autopsy"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://www.autopsy.com/download/",
+   "summary": "Interface d'investigation",
+   "note": "Autopsy 4 : archive officielle et Java 17"
+  },
+  {
+   "id": "volatility3",
+   "name": "volatility3",
+   "category": "forensics",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "vol"
+   ],
+   "licence": "VSL (Volatility Software License)",
+   "url": "https://github.com/volatilityfoundation/volatility3",
+   "summary": "Analyse mémoire",
+   "note": "Environnement Python isolé : uv tool install volatility3"
+  },
+  {
+   "id": "timesketch",
+   "name": "timesketch",
+   "category": "forensics",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "tsctl"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://timesketch.org/",
+   "summary": "Chronologies collaboratives",
+   "note": "Conteneurs officiels"
+  },
+  {
+   "id": "prometheus",
+   "name": "prometheus",
+   "category": "soc",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "prometheus"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Métriques"
+  },
+  {
+   "id": "node-exporter",
+   "name": "node-exporter",
+   "category": "soc",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "prometheus-node-exporter"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Métriques de la machine"
+  },
+  {
+   "id": "alertmanager",
+   "name": "alertmanager",
+   "category": "soc",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "prometheus-alertmanager"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Routage d'alertes"
+  },
+  {
+   "id": "rsyslog",
+   "name": "rsyslog",
+   "category": "soc",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "rsyslog"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Centralisation de journaux"
+  },
+  {
+   "id": "auditd",
+   "name": "auditd",
+   "category": "soc",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "auditd"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Audit du noyau"
+  },
+  {
+   "id": "wazuh",
+   "name": "wazuh",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "wazuh-control"
+   ],
+   "licence": "GPL-2.0",
+   "url": "https://documentation.wazuh.com/current/installation-guide/",
+   "summary": "SIEM et surveillance d'endpoints",
+   "note": "Dépôt APT signé ; 4 Gio de RAM au minimum"
+  },
+  {
+   "id": "opensearch",
+   "name": "opensearch",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "opensearch"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://opensearch.org/downloads/",
+   "summary": "Moteur d'indexation",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "grafana",
+   "name": "grafana",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "grafana-server"
+   ],
+   "licence": "AGPL-3.0",
+   "url": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/debian/",
+   "summary": "Tableaux de bord",
+   "note": "Dépôt APT signé de Grafana Labs"
+  },
+  {
+   "id": "misp",
+   "name": "misp",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "misp"
+   ],
+   "licence": "AGPL-3.0",
+   "url": "https://www.misp-project.org/download/",
+   "summary": "Threat Intelligence",
+   "note": "Conteneurs officiels"
+  },
+  {
+   "id": "thehive",
+   "name": "thehive",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "thehive"
+   ],
+   "licence": "PROPRIÉTAIRE depuis la version 5",
+   "url": "https://strangebee.com/thehive/",
+   "summary": "Gestion d'incidents",
+   "note": "Licence StrangeBee requise"
+  },
+  {
+   "id": "cortex",
+   "name": "cortex",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "cortex"
+   ],
+   "licence": "AGPL-3.0",
+   "url": "https://github.com/TheHive-Project/Cortex",
+   "summary": "Analyse d'observables",
+   "note": "Conteneurs du projet"
+  },
+  {
+   "id": "falco",
+   "name": "falco",
+   "category": "soc",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "falco"
+   ],
+   "licence": "Apache-2.0",
+   "url": "https://falco.org/docs/setup/packages/",
+   "summary": "Détection à l'exécution",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "smartmontools",
+   "name": "smartmontools",
+   "category": "monitoring",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "smartmontools"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Santé des disques"
+  },
+  {
+   "id": "sensors",
+   "name": "sensors",
+   "category": "monitoring",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "lm-sensors"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Températures"
+  },
+  {
+   "id": "htop",
+   "name": "htop",
+   "category": "monitoring",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "htop"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Processus"
+  },
+  {
+   "id": "iotop",
+   "name": "iotop",
+   "category": "monitoring",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "iotop-c"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Entrées-sorties"
+  },
+  {
+   "id": "netdata",
+   "name": "netdata",
+   "category": "monitoring",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "netdata"
+   ],
+   "licence": "GPL-3.0 (interface sous licence NCUL1)",
+   "url": "https://learn.netdata.cloud/docs/netdata-agent/installation/linux",
+   "summary": "Supervision temps réel",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "nginx",
+   "name": "nginx",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "nginx"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Serveur web"
+  },
+  {
+   "id": "apache",
+   "name": "apache",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "apache2"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Serveur web"
+  },
+  {
+   "id": "haproxy",
+   "name": "haproxy",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "haproxy"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Répartiteur de charge"
+  },
+  {
+   "id": "postgresql",
+   "name": "postgresql",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "postgresql"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Base de données"
+  },
+  {
+   "id": "mariadb",
+   "name": "mariadb",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "mariadb-server"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Base de données"
+  },
+  {
+   "id": "redis",
+   "name": "redis",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "redis-server"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Cache et files"
+  },
+  {
+   "id": "cockpit",
+   "name": "cockpit",
+   "category": "server",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "cockpit"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Administration web"
+  },
+  {
+   "id": "webmin",
+   "name": "webmin",
+   "category": "server",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "webmin"
+   ],
+   "licence": "BSD-3-Clause",
+   "url": "https://webmin.com/download/",
+   "summary": "Administration web",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "kvm",
+   "name": "kvm",
+   "category": "virtualization",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "qemu-system-x86",
+    "libvirt-daemon-system",
+    "virtinst"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Machines virtuelles"
+  },
+  {
+   "id": "virt-manager",
+   "name": "virt-manager",
+   "category": "virtualization",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "virt-manager"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Interface graphique libvirt"
+  },
+  {
+   "id": "incus",
+   "name": "incus",
+   "category": "virtualization",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "incus"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Conteneurs système et VM"
+  },
+  {
+   "id": "podman",
+   "name": "podman",
+   "category": "virtualization",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "podman"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Conteneurs sans démon"
+  },
+  {
+   "id": "docker",
+   "name": "docker",
+   "category": "virtualization",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "docker.io"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Conteneurs"
+  },
+  {
+   "id": "git",
+   "name": "git",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "git"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Versions"
+  },
+  {
+   "id": "python",
+   "name": "python",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "python3-venv",
+    "python3-pip"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Python"
+  },
+  {
+   "id": "rust",
+   "name": "rust",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "rustc",
+    "cargo"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Rust"
+  },
+  {
+   "id": "go",
+   "name": "go",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "golang-go"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Go"
+  },
+  {
+   "id": "nodejs",
+   "name": "nodejs",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "nodejs",
+    "npm"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "JavaScript"
+  },
+  {
+   "id": "java",
+   "name": "java",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "default-jdk"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Java"
+  },
+  {
+   "id": "gcc",
+   "name": "gcc",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "build-essential"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "C et C++"
+  },
+  {
+   "id": "clang",
+   "name": "clang",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "clang"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "C et C++"
+  },
+  {
+   "id": "cmake",
+   "name": "cmake",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "cmake"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Construction"
+  },
+  {
+   "id": "neovim",
+   "name": "neovim",
+   "category": "development",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "neovim"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Éditeur"
+  },
+  {
+   "id": "vscodium",
+   "name": "vscodium",
+   "category": "development",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "codium"
+   ],
+   "licence": "MIT",
+   "url": "https://vscodium.com/#install",
+   "summary": "Éditeur",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "ansible",
+   "name": "ansible",
+   "category": "devops",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "ansible"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Automatisation"
+  },
+  {
+   "id": "opentofu",
+   "name": "opentofu",
+   "category": "devops",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "tofu"
+   ],
+   "licence": "MPL-2.0",
+   "url": "https://opentofu.org/docs/intro/install/deb/",
+   "summary": "Infrastructure as code",
+   "note": "Dépôt APT signé"
+  },
+  {
+   "id": "terraform",
+   "name": "terraform",
+   "category": "devops",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "terraform"
+   ],
+   "licence": "BUSL-1.1 (non libre)",
+   "url": "https://developer.hashicorp.com/terraform/install",
+   "summary": "Infrastructure as code",
+   "note": "Dépôt APT HashiCorp ; OpenTofu est l'équivalent libre"
+  },
+  {
+   "id": "packer",
+   "name": "packer",
+   "category": "devops",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "packer"
+   ],
+   "licence": "BUSL-1.1 (non libre)",
+   "url": "https://developer.hashicorp.com/packer/install",
+   "summary": "Images machines",
+   "note": "Dépôt APT HashiCorp"
+  },
+  {
+   "id": "gparted",
+   "name": "gparted",
+   "category": "administration",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "gparted"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Partitions"
+  },
+  {
+   "id": "remmina",
+   "name": "remmina",
+   "category": "administration",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "remmina"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Bureau à distance"
+  },
+  {
+   "id": "tmux",
+   "name": "tmux",
+   "category": "administration",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "tmux"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Multiplexeur de terminal"
+  },
+  {
+   "id": "zsh",
+   "name": "zsh",
+   "category": "administration",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "zsh"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Shell"
+  },
+  {
+   "id": "fish",
+   "name": "fish",
+   "category": "administration",
+   "group": null,
+   "source": "debian",
+   "packages": [
+    "fish"
+   ],
+   "licence": "libre (Debian main)",
+   "summary": "Shell"
+  },
+  {
+   "id": "ollama",
+   "name": "ollama",
+   "category": "ai",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "ollama"
+   ],
+   "licence": "MIT",
+   "url": "https://ollama.com/download/linux",
+   "summary": "Modèles de langage locaux",
+   "note": "Lire le script d'installation avant de l'exécuter"
+  },
+  {
+   "id": "open-webui",
+   "name": "open-webui",
+   "category": "ai",
+   "group": null,
+   "source": "external",
+   "commands": [
+    "open-webui"
+   ],
+   "licence": "LICENCE OPEN WEBUI (clause de marque)",
+   "url": "https://docs.openwebui.com/",
+   "summary": "Interface web pour modèles",
+   "note": "Conteneur officiel"
+  }
+ ],
+ "roles": {
+  "web": {
+   "name": "Web Server",
+   "packages": [
+    "nginx"
+   ],
+   "services": [
+    "nginx.service"
+   ],
+   "ports": [
+    {
+     "port": "80",
+     "proto": "tcp"
+    },
+    {
+     "port": "443",
+     "proto": "tcp"
+    }
+   ],
+   "summary": "Nginx",
+   "note": null
+  },
+  "database": {
+   "name": "Database Server",
+   "packages": [
+    "postgresql",
+    "redis-server"
+   ],
+   "services": [
+    "postgresql.service",
+    "redis-server.service"
+   ],
+   "ports": [],
+   "summary": "PostgreSQL et Redis, en écoute locale",
+   "note": "Aucun port n'est ouvert : pour un accès distant, configurez l'écoute puis ouvrez 5432 à un réseau précis."
+  },
+  "mail": {
+   "name": "Mail Server",
+   "packages": [
+    "postfix",
+    "dovecot-imapd",
+    "rspamd"
+   ],
+   "services": [
+    "postfix.service",
+    "dovecot.service"
+   ],
+   "ports": [
+    {
+     "port": "25",
+     "proto": "tcp"
+    },
+    {
+     "port": "587",
+     "proto": "tcp"
+    },
+    {
+     "port": "993",
+     "proto": "tcp"
+    }
+   ],
+   "summary": "Postfix, Dovecot, Rspamd",
+   "note": "Demande un nom de domaine, SPF, DKIM, DMARC et un certificat avant toute mise en service."
+  },
+  "vpn": {
+   "name": "VPN Server",
+   "packages": [
+    "wireguard-tools"
+   ],
+   "services": [],
+   "ports": [
+    {
+     "port": "51820",
+     "proto": "udp"
+    }
+   ],
+   "summary": "WireGuard",
+   "note": "Créez /etc/wireguard/wg0.conf, puis : systemctl enable --now wg-quick@wg0"
+  },
+  "dns": {
+   "name": "DNS Server",
+   "packages": [
+    "bind9"
+   ],
+   "services": [
+    "named.service"
+   ],
+   "ports": [
+    {
+     "port": "53",
+     "proto": "tcp"
+    },
+    {
+     "port": "53",
+     "proto": "udp"
+    }
+   ],
+   "summary": "BIND 9",
+   "note": "Limitez la récursion à vos réseaux (allow-recursion) et utilisez --from."
+  },
+  "dhcp": {
+   "name": "DHCP Server",
+   "packages": [
+    "kea-dhcp4-server"
+   ],
+   "services": [
+    "kea-dhcp4-server.service"
+   ],
+   "ports": [
+    {
+     "port": "67",
+     "proto": "udp"
+    }
+   ],
+   "summary": "Kea DHCP",
+   "note": "Définissez le sous-réseau dans /etc/kea/kea-dhcp4.conf ; un second DHCP perturbe un réseau existant."
+  },
+  "files": {
+   "name": "File Server",
+   "packages": [
+    "samba",
+    "nfs-kernel-server"
+   ],
+   "services": [
+    "smbd.service",
+    "nfs-kernel-server.service"
+   ],
+   "ports": [
+    {
+     "port": "445",
+     "proto": "tcp"
+    },
+    {
+     "port": "2049",
+     "proto": "tcp"
+    }
+   ],
+   "summary": "Samba et NFS",
+   "note": "Aucun partage n'est créé : réservez les ports au réseau local avec --from."
+  },
+  "soc": {
+   "name": "SOC Server",
+   "packages": [
+    "suricata",
+    "prometheus",
+    "prometheus-node-exporter",
+    "rsyslog",
+    "geoip-bin",
+    "geoip-database"
+   ],
+   "services": [
+    "suricata.service",
+    "prometheus.service"
+   ],
+   "ports": [],
+   "summary": "Suricata et Prometheus reliés à MavOS SOC",
+   "note": "Suricata surveille l'interface définie dans /etc/suricata/suricata.yaml ; mettez les règles à jour avec suricata-update."
+  },
+  "infrastructure": {
+   "name": "Infrastructure Server",
+   "packages": [
+    "cockpit",
+    "chrony",
+    "ansible"
+   ],
+   "services": [
+    "cockpit.socket",
+    "chrony.service"
+   ],
+   "ports": [],
+   "summary": "Cockpit, heure, Ansible",
+   "note": "Cockpit (9090) reste fermé au réseau : passez par un tunnel SSH ou ouvrez-le avec --from via mavos firewall."
+  },
+  "virtualization": {
+   "name": "Virtualization Server",
+   "packages": [
+    "qemu-system-x86",
+    "libvirt-daemon-system",
+    "virtinst",
+    "podman"
+   ],
+   "services": [
+    "libvirtd.socket"
+   ],
+   "ports": [],
+   "summary": "KVM, libvirt, Podman",
+   "note": null
+  },
+  "backup": {
+   "name": "Backup Server",
+   "packages": [
+    "restic",
+    "rsync"
+   ],
+   "services": [],
+   "ports": [],
+   "summary": "Restic et rsync via SSH",
+   "note": null
+  },
+  "identity": {
+   "name": "Identity Server",
+   "packages": [
+    "slapd",
+    "ldap-utils"
+   ],
+   "services": [
+    "slapd.service"
+   ],
+   "ports": [
+    {
+     "port": "389",
+     "proto": "tcp"
+    },
+    {
+     "port": "636",
+     "proto": "tcp"
+    }
+   ],
+   "summary": "OpenLDAP",
+   "note": "Activez TLS avant d'ouvrir 389 ; FreeIPA n'est pas empaqueté dans Debian stable."
+  }
+ }
+}

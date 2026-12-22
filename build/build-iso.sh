@@ -1,43 +1,40 @@
 #!/usr/bin/env bash
-# MavOS reproducible ISO builder — Debian live-build
-# Usage: ./build/build-iso.sh <minimal|desktop|server|security>
+# Construit une ISO MavOS avec Debian live-build.
+# Usage : sudo build/build-iso.sh <minimal|server|desktop|security|recovery>
+# À lancer sur Debian 13 ; ailleurs, passer par build/in-debian.sh.
 set -euo pipefail
-EDITION="${1:-minimal}"
+ED="${1:?édition : minimal, server, desktop, security ou recovery}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-command -v lb >/dev/null || { echo "live-build missing: sudo apt install live-build debootstrap xorriso" >&2; exit 1; }
-[ "$(id -u)" -eq 0 ] || { echo "Run with sudo (live-build needs root for chroot)." >&2; exit 1; }
-case "$EDITION" in minimal|desktop|server|security) ;; *) echo "unknown edition: $EDITION" >&2; exit 1;; esac
-export MAVOS_EDITION="$EDITION"
-BUILD_DIR="$ROOT/build/work-$EDITION"; mkdir -p "$BUILD_DIR" "$ROOT/release"
-cd "$BUILD_DIR"
-rm -rf config auto
-mkdir -p config/{archives,hooks/live,includes.chroot/etc/mavos,includes.chroot/usr/share/mavos,package-lists}
-cp -r "$ROOT/configs/live-build/"* config/ 2>/dev/null || true
-# package lists per edition (licence-separated: main = free only)
-case "$EDITION" in
-  minimal)  cat "$ROOT/configs/package-lists/minimal.list" > config/package-lists/mavos.list ;;
-  server)   cat "$ROOT/configs/package-lists/minimal.list" "$ROOT/configs/package-lists/server.list" > config/package-lists/mavos.list ;;
-  desktop)  cat "$ROOT/configs/package-lists/minimal.list" "$ROOT/configs/package-lists/desktop.list" > config/package-lists/mavos.list ;;
-  security) cat "$ROOT/configs/package-lists/minimal.list" "$ROOT/configs/package-lists/desktop.list" "$ROOT/configs/package-lists/pentest-free.list" > config/package-lists/mavos.list ;;
-esac
-printf 'MavOS %s\n' "$EDITION" > config/includes.chroot/etc/mavos/edition
-lb config \
-  --distribution trixie \
-  --architectures amd64 \
-  --binary-images iso-hybrid \
-  --iso-application "MavOS $EDITION" \
-  --iso-volume "MAVOS_$EDITION" \
-  --bootloaders "grub-efi,syslinux" \
-  --archive-areas "main contrib non-free-firmware" \
-  --security true --updates true \
-  --linux-flavours amd64 \
-  --initramfs live-boot \
-  --memtest none \
-  --debian-installer none \
-  --firmware-chroot true --firmware-binary true
+LIST="$ROOT/configs/editions"; [ -f "$LIST/$ED.list" ] && [ "$ED" != common ] || { echo "édition inconnue : $ED" >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || { echo "root requis" >&2; exit 1; }
+command -v lb >/dev/null || { echo "apt install live-build" >&2; exit 1; }
+MIRROR="${MAVOS_MIRROR:-http://deb.debian.org/debian/}"; SECURITY="${MAVOS_SECURITY_MIRROR:-http://security.debian.org/debian-security/}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)}"
+VERSION="1.0"; W="${MAVOS_WORK:-$ROOT/build}/work-$ED"
+mkdir -p "$W" "$ROOT/release"; cd "$W"
+lb clean --all >/dev/null 2>&1 || true; rm -rf config
+OPTS=(); [ -n "${MAVOS_APT_OPTIONS:-}" ] && OPTS+=(--apt-options "--yes $MAVOS_APT_OPTIONS")
+[ -n "${MAVOS_COMPRESSION:-}" ] && OPTS+=(--chroot-squashfs-compression-type "$MAVOS_COMPRESSION")
+lb config --mode debian --distribution trixie --architectures amd64 --archive-areas "main contrib non-free-firmware" \
+    --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-chroot-security "$SECURITY" \
+    --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ \
+    --security true --updates true --apt-indices false --apt-recommends true --linux-flavours amd64 \
+    --binary-images iso-hybrid --bootloaders "grub-pc,grub-efi" --uefi-secure-boot enable \
+    --debian-installer none --memtest none --firmware-chroot false --firmware-binary false \
+    --bootappend-live "boot=live components quiet splash hostname=mavos username=mavos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+    --iso-application "MavOS $VERSION $ED" --iso-publisher "MavOS Project" --iso-volume "MAVOS_${ED^^}" --image-name "mavos-$ED" --checksums sha256 "${OPTS[@]}"
+expand() { while IFS= read -r l; do case "$l" in "#include "*) expand "$LIST/${l#\#include }" ;; *) echo "$l" ;; esac; done < "$1"; }
+{ expand "$LIST/common.list"; expand "$LIST/$ED.list"; } | grep -v '^#' > config/package-lists/mavos.list.chroot
+"$ROOT/build/build-packages.sh" "$W/repo"
+mkdir -p config/packages.chroot; cp repo/pool/main/*.deb config/packages.chroot/
+mkdir -p config/includes.chroot_after_packages/etc/mavos; echo "$ED" > config/includes.chroot_after_packages/etc/mavos/edition
+cp "$ROOT"/configs/hooks/*.hook.chroot config/hooks/normal/; chmod +x config/hooks/normal/*
+# Menus de démarrage
+mkdir -p config/bootloaders; cp -r /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
+cp "$ROOT/configs/grub/"* config/bootloaders/grub-pc/; cp "$ROOT/branding/splash/grub.png" config/bootloaders/grub-pc/splash.png
+rm -f config/bootloaders/grub-pc/splash.svg*
 lb build
-OUT="$ROOT/release/mavos-$EDITION-$(date -u +%Y%m%d).iso"
-mv live-image-amd64.hybrid.iso "$OUT"
-( cd "$ROOT/release" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
-echo "Built: $OUT"; cat "$OUT.sha256"
+ISO="$(ls -1 mavos-"$ED"*.iso | head -1)"; OUT="$ROOT/release/mavos-$VERSION-$ED-amd64.iso"
+mv "$ISO" "$OUT"; cp chroot.packages.live "$ROOT/release/mavos-$VERSION-$ED-amd64.packages" 2>/dev/null || true
+(cd "$ROOT/release" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
+ls -lh "$OUT"; cat "$OUT.sha256"

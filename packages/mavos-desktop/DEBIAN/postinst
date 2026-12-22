@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    plymouth-set-default-theme mavos >/dev/null 2>&1 || true
+    update-initramfs -u >/dev/null 2>&1 || true
+fi

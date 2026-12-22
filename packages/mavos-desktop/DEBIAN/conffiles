@@ -1,0 +1,5 @@
+/etc/sddm.conf.d/10-mavos.conf
+/etc/xdg/mavos/kdeglobals
+/etc/xdg/mavos/konsolerc
+/etc/X11/Xsession.d/55mavos
+/etc/xdg/plasma-workspace/env/mavos.sh

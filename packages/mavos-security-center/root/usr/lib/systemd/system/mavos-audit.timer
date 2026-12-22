@@ -1,0 +1,10 @@
+[Unit]
+Description=Audit de sécurité MavOS quotidien
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1d
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

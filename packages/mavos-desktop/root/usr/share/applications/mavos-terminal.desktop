@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS Terminal
+Name[fr]=Terminal MavOS
+Exec=konsole --profile MavOS
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;X-MavOS;

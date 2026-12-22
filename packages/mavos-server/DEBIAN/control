@@ -1,0 +1,11 @@
+Package: mavos-server
+Version: 1.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: mavos-core (>= 1.0), mavos-firewall, mavos-network, openssh-server, fail2ban, python3-systemd, rsyslog, cron
+Recommends: tmux, htop, mtr-tiny
+Description: MavOS Server
+ Base serveur et rôles installables à la demande.

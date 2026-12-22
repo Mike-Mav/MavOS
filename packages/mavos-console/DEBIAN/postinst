@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    getent passwd mavos-console >/dev/null || useradd --system --gid mavos-admin --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin mavos-console
+    [ -s /etc/mavos/console.token ] || mavos console token --new >/dev/null
+    systemctl enable mavos-collect.timer mavos-console.service >/dev/null 2>&1 || true
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        systemctl restart mavos-collect.timer mavos-console.service || true
+    fi
+fi

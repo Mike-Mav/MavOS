@@ -1,0 +1,12 @@
+PRETTY_NAME="MavOS 1.0 (Sentinel)"
+NAME="MavOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Sentinel)"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=mavos
+ID_LIKE=debian
+HOME_URL="https://github.com/mike-mav/mavos"
+SUPPORT_URL="https://github.com/mike-mav/mavos/issues"
+BUG_REPORT_URL="https://github.com/mike-mav/mavos/issues"
+LOGO=mavos

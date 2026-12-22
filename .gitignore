@@ -1,8 +1,5 @@
-# MavOS — generated / large artefacts never in git (rebuild: build/build-iso.sh)
-release/*.iso
-downloads/
-downloads90/*/*.bin
-testdl/
+release/
 build/work-*/
 __pycache__/
 *.pyc
+.build/

@@ -1,0 +1,17 @@
+---
+componentName: mavos
+welcomeStyleCalamares: false
+windowExpanding: normal
+windowSize: 960px,620px
+strings:
+  productName: "MavOS"
+  shortProductName: "MavOS"
+  version: "1.0"
+  shortVersion: "1.0"
+  versionedName: "MavOS 1.0"
+  shortVersionedName: "MavOS 1.0"
+  bootloaderEntryName: "MavOS"
+images: { productLogo: "logo.png", productIcon: "logo.png", productWelcome: "logo.png" }
+slideshow: "show.qml"
+slideshowAPI: 2
+style: { SidebarBackground: "#07090d", SidebarText: "#9aa7b8", SidebarTextCurrent: "#e8edf4", SidebarBackgroundCurrent: "#122036" }

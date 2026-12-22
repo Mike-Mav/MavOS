@@ -1,0 +1,11 @@
+Package: mavos-forensics
+Version: 1.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: mavos-core (>= 1.0)
+Recommends: sleuthkit, libimage-exiftool-perl, binwalk, yara, clamav, foremost, scalpel, testdisk, dc3dd
+Description: MavOS Forensics
+ Dossiers, scellés SHA-256, registre chaîné et outils d'analyse.

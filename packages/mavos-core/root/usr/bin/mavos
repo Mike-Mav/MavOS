@@ -1,0 +1,3 @@
+#!/bin/sh
+# -I : ignore le dossier courant et PYTHON* (la commande est lancée avec sudo)
+exec /usr/bin/python3 -I -B -m mavos "$@"

@@ -1,0 +1,11 @@
+# Recovery : dépannage, sans installation de services
+gdisk
+parted
+testdisk
+gddrescue
+ntfs-3g
+mdadm
+smartmontools
+nvme-cli
+chntpw
+mc

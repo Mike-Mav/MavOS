@@ -1,0 +1,3 @@
+/etc/default/grub.d/mavos.cfg
+/etc/apt/apt.conf.d/52mavos-updates
+/etc/profile.d/mavos.sh

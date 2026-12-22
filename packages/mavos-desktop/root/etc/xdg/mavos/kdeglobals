@@ -1,0 +1,12 @@
+[General]
+ColorScheme=MavOS
+AccentColor=47,140,255
+font=Inter,10,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+
+[KDE]
+LookAndFeelPackage=org.mavos.desktop
+AnimationDurationFactor=0.5
+
+[Icons]
+Theme=breeze-dark
