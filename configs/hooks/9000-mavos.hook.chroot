@@ -15,5 +15,7 @@ systemctl disable clamav-freshclam-once.service clamav-freshclam-once.timer 2>/d
 # Profil appliqué ici si le postinst n'a pas pu régler le noyau de la machine de construction
 [ -e /etc/mavos/profile.json ] || mavos profile set standard
 [ "$(cat /etc/mavos/edition)" = recovery ] && systemctl disable mavos-audit.timer 2>/dev/null || true
+# MavOS a son propre centre : pas de fenêtre de bienvenue KDE
+! dpkg -s plasma-welcome >/dev/null 2>&1 || apt-get purge -y plasma-welcome
 apt-get clean
 rm -f /etc/ssh/ssh_host_* /etc/mavos/console.token

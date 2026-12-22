@@ -22,7 +22,7 @@ lb config --mode debian --distribution trixie --architectures amd64 --archive-ar
     --security true --updates true --apt-indices false --apt-recommends true --linux-flavours amd64 \
     --binary-images iso-hybrid --bootloaders "grub-pc,grub-efi" --uefi-secure-boot enable \
     --debian-installer none --memtest none --firmware-chroot false --firmware-binary false \
-    --bootappend-live "boot=live components quiet splash hostname=mavos username=mavos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+    --bootappend-live "boot=live components quiet splash hostname=mavos username=mavos user-fullname=MavOS locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
     --iso-application "MavOS $VERSION $ED" --iso-publisher "MavOS Project" --iso-volume "MAVOS_${ED^^}" --image-name "mavos-$ED" --checksums sha256 "${OPTS[@]}"
 expand() { while IFS= read -r l; do case "$l" in "#include "*) expand "$LIST/${l#\#include }" ;; *) echo "$l" ;; esac; done < "$1"; }
 { expand "$LIST/common.list"; expand "$LIST/$ED.list"; } | grep -v '^#' > config/package-lists/mavos.list.chroot

@@ -2,6 +2,13 @@
 # Session live seulement : pas de verrouillage d'écran pendant une installation.
 # Écrit dans la surcouche en mémoire ; le système installé garde le verrouillage.
 [ -d /usr/share/plasma ] || exit 0
-echo -n " mavos"
+printf " mavos"
 mkdir -p /etc/xdg
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /etc/xdg/kscreenlockerrc
+# Un seul lanceur d'installation : « Installer MavOS »
+mkdir -p /usr/local/share/applications
+printf '[Desktop Entry]\nType=Application\nName=Calamares\nHidden=true\n' > /usr/local/share/applications/calamares.desktop
+# Une mise en veille au milieu d'une installation laisserait un disque à moitié écrit
+for power in AC Battery LowBattery; do
+	printf '[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n\n' "$power" "$power"
+done > /etc/xdg/powerdevilrc

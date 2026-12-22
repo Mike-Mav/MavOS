@@ -1,0 +1,3 @@
+/* Calamares écrit les légendes des partitions en noir, sans tenir compte du
+   thème : sans fond clair, elles disparaissent sur notre fond sombre. */
+PartitionLabelsView { background-color: #ffffff; }

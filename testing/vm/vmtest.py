@@ -165,6 +165,23 @@ def soc_checks(vm, r):
           "for i in 1 2 3 4 5 6; do logger -t sshd \"Failed password for invalid user test from 203.0.113.50 port 400$i ssh2\"; done; sleep 2; mavos soc collect; mavos soc status", "échecs SSH en 10 minutes", 120)
 
 
+def pentest_checks(vm, r):
+    """Périmètre d'autorisation : une cible permise, une cible refusée."""
+    vm.sh("mavos pentest scope new ESSAI --client Test --authorization 'machine de test' --target 127.0.0.1 --end 2099-01-01 --yes")
+    r.cmd(vm, "Pentest : cible autorisée analysée", "mavos pentest run nmap 127.0.0.1 --scope ESSAI", r"Nmap done", 240)
+    r.cmd(vm, "Pentest : cible hors périmètre refusée", "mavos pentest run nmap 192.0.2.1 --scope ESSAI; test $? -ne 0", r"(?i)périmètre|refus")
+
+
+def forensics_checks(vm, r):
+    """Acquisition d'une image disque, vérification, puis altération volontaire."""
+    vm.sh("cd /var/tmp && dd if=/dev/zero of=preuve.img bs=1M count=8 status=none && mkfs.vfat preuve.img >/dev/null")
+    r.cmd(vm, "Forensique : ouverture et acquisition", "mavos forensics new ESSAI 'dossier de test' && mavos forensics acquire ESSAI /var/tmp/preuve.img", None, 120)
+    r.cmd(vm, "Forensique : scellé et registre intacts", "mavos forensics verify ESSAI", None, 60)
+    f = vm.sh("find / -xdev -path '*ESSAI*' -size 8M -type f 2>/dev/null | head -1")[1].splitlines()[-1]
+    vm.sh(f"chattr -i {f} 2>/dev/null; chmod u+w {f}; printf X | dd of={f} bs=1 seek=4096 conv=notrunc status=none")
+    r.cmd(vm, "Forensique : altération détectée", "mavos forensics verify ESSAI; test $? -ne 0")
+
+
 def network_checks(vm, r, proxy):
     """Dépôts Debian réels : mises à jour, rôles serveur, outil de pentest et périmètre."""
     if proxy != "direct":
@@ -174,14 +191,11 @@ def network_checks(vm, r, proxy):
     r.cmd(vm, "Rôle web : installation", "mavos role add web --yes", "Rôle actif", 400)
     r.cmd(vm, "Rôle web : page servie", "curl -s -o /dev/null -w 'HTTP %{http_code}' http://127.0.0.1/", "HTTP 200")
     r.cmd(vm, "Rôle web : port ouvert dans le pare-feu", "nft list chain inet mavos input | grep -w 80", "accept")
-    r.cmd(vm, "Rôle web : retrait", "mavos role remove web --yes; systemctl is-active nginx; nft list chain inet mavos input | grep -cw 80", r"inactive\n0")
+    r.cmd(vm, "Rôle web : retrait", "mavos role remove web --yes; systemctl is-active nginx; nft list chain inet mavos input | grep -cw 80 || true", r"inactive\n0")
     r.cmd(vm, "Rôle base de données : installation", "mavos role add database --yes", "Rôle actif", 400)
     r.cmd(vm, "Rôle base de données : requête SQL", "runuser -u postgres -- psql -Atc 'select 6*7'", r"\b42\b")
     r.cmd(vm, "Rôle base de données : fermé au réseau", "ss -Htln | grep -E ':(5432|6379) ' | grep -vcE '127.0.0.1:|\\[::1\\]:'; true", r"(^|\n)0")
     r.cmd(vm, "Logiciels : installation depuis le catalogue", "mavos software install nmap --yes", None, 400)
-    vm.sh("mavos pentest scope new ESSAI --client Test --authorization 'machine de test' --target 127.0.0.1 --end 2099-01-01")
-    r.cmd(vm, "Pentest : cible autorisée analysée", "mavos pentest run nmap 127.0.0.1 --scope ESSAI", r"Nmap done", 240)
-    r.cmd(vm, "Pentest : cible hors périmètre refusée", "mavos pentest run nmap 192.0.2.1 --scope ESSAI; test $? -ne 0", r"(?i)périmètre|refus")
     r.cmd(vm, "Aucun service en échec après les rôles", "test -z \"$(systemctl --failed --no-legend --plain)\"")
 
 
@@ -197,6 +211,10 @@ def live(a):
             console_checks(vm, r)
         if ed != "minimal" and vm.sh("mavos soc --help >/dev/null 2>&1")[0] == 0:
             soc_checks(vm, r)
+        if vm.sh("mavos pentest --help >/dev/null 2>&1")[0] == 0:
+            pentest_checks(vm, r)
+        if vm.sh("mavos forensics --help >/dev/null 2>&1")[0] == 0:
+            forensics_checks(vm, r)
     finally:
         vm.close()
         shutil.rmtree(d)

@@ -106,6 +106,8 @@ def render_nft(c):
         L += ["    icmp type echo-request limit rate 10/second accept", "    icmpv6 type echo-request limit rate 10/second accept"]
     L += ["    " + rule_text(r) for r in c["rules"] if r.get("direction", "in") == "in"]
     if c["log_drops"] and pol["input"] == "drop":
+        # Annonces mDNS du réseau local : rejetées comme le reste, mais hors du journal où elles masqueraient les vrais rejets
+        L += ["    ip daddr 224.0.0.251 udp dport 5353 counter drop", "    ip6 daddr ff02::fb udp dport 5353 counter drop"]
         L.append('    limit rate 20/minute burst 40 packets log prefix "mavos-drop: " level info')
     L += ["    counter", "  }",
           f"  chain forward {{ type filter hook forward priority filter; policy {pol['forward']};",

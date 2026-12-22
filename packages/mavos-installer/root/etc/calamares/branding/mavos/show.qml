@@ -1,8 +1,10 @@
 import QtQuick
 import calamares.slideshow 1.0
 Presentation {
+    id: show
+    // Slide laisse des marges : le fond couvre toute la présentation
+    Rectangle { parent: show; anchors.fill: parent; z: -1; color: "#07090d" }
     Slide {
-        Rectangle { anchors.fill: parent; color: "#07090d" }
         Text {
             anchors.centerIn: parent; width: parent.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             color: "#e8edf4"; font.pixelSize: 20
