@@ -52,7 +52,7 @@ jobs:
         run: |
           ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
           sudo python3 testing/vm/vmtest.py --log raid.log install $ISO a.qcow2 --raid b.qcow2 --fs btrfs
-          sudo python3 testing/vm/vmtest.py --log degraded.log boot b.qcow2 --degraded
+          sudo python3 testing/vm/vmtest.py --log degraded.log boot b.qcow2 --degraded --apt-proxy direct
       - name: Découper au-delà de 1,9 Gio (limite des Releases)
         run: |
           cd release

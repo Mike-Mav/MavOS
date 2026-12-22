@@ -165,6 +165,26 @@ def soc_checks(vm, r):
           "for i in 1 2 3 4 5 6; do logger -t sshd \"Failed password for invalid user test from 203.0.113.50 port 400$i ssh2\"; done; sleep 2; mavos soc collect; mavos soc status", "échecs SSH en 10 minutes", 120)
 
 
+def network_checks(vm, r, proxy):
+    """Dépôts Debian réels : mises à jour, rôles serveur, outil de pentest et périmètre."""
+    if proxy != "direct":
+        vm.sh(f"echo 'Acquire::http::Proxy \"{proxy}\";' > /etc/apt/apt.conf.d/99essai")
+    r.cmd(vm, "Mises à jour : dépôts signés joignables", "mavos update check", None, 180)
+    r.cmd(vm, "Security Center : tous les contrôles réalisés", "mavos security audit | head -3", r"SCORE", 180)
+    r.cmd(vm, "Rôle web : installation", "mavos role add web --yes", "Rôle actif", 400)
+    r.cmd(vm, "Rôle web : page servie", "curl -s -o /dev/null -w 'HTTP %{http_code}' http://127.0.0.1/", "HTTP 200")
+    r.cmd(vm, "Rôle web : port ouvert dans le pare-feu", "nft list chain inet mavos input | grep -w 80", "accept")
+    r.cmd(vm, "Rôle web : retrait", "mavos role remove web --yes; systemctl is-active nginx; nft list chain inet mavos input | grep -cw 80", r"inactive\n0")
+    r.cmd(vm, "Rôle base de données : installation", "mavos role add database --yes", "Rôle actif", 400)
+    r.cmd(vm, "Rôle base de données : requête SQL", "runuser -u postgres -- psql -Atc 'select 6*7'", r"\b42\b")
+    r.cmd(vm, "Rôle base de données : fermé au réseau", "ss -Htln | grep -E ':(5432|6379) ' | grep -vcE '127.0.0.1:|\\[::1\\]:'; true", r"(^|\n)0")
+    r.cmd(vm, "Logiciels : installation depuis le catalogue", "mavos software install nmap --yes", None, 400)
+    vm.sh("mavos pentest scope new ESSAI --client Test --authorization 'machine de test' --target 127.0.0.1 --end 2099-01-01")
+    r.cmd(vm, "Pentest : cible autorisée analysée", "mavos pentest run nmap 127.0.0.1 --scope ESSAI", r"Nmap done", 240)
+    r.cmd(vm, "Pentest : cible hors périmètre refusée", "mavos pentest run nmap 192.0.2.1 --scope ESSAI; test $? -ne 0", r"(?i)périmètre|refus")
+    r.cmd(vm, "Aucun service en échec après les rôles", "test -z \"$(systemctl --failed --no-legend --plain)\"")
+
+
 def live(a):
     d = extract(a.iso)
     vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE], a.log, a.uefi)
@@ -235,7 +255,7 @@ def install(a):
         if os.path.exists(f):
             sys.exit(f"{f} existe déjà")
         sh("qemu-img", "create", "-f", "qcow2", f, "24G")
-        drives += ["-drive", f"file={f},if=virtio,cache=unsafe"]
+        drives += ["-drive", f"file={f},if=virtio,cache=unsafe,discard=unmap,detect-zeroes=unmap"]
     vm = VM(["-cdrom", a.iso, "-kernel", d + "/k", "-initrd", d + "/i", "-append", CMDLINE + " mavos.autoinstall",
              *drives, "-drive", f"file={d}/cfg.img,format=raw,readonly=on,if=virtio"], a.log, a.uefi)
     r = Report()
@@ -280,6 +300,8 @@ def boot(a):
             r.cmd(vm, "Chiffrement LUKS2", "cryptsetup status mavos_crypt", "LUKS2")
         if vm.sh("systemctl cat mavos-console.service >/dev/null 2>&1")[0] == 0:
             console_checks(vm, r)
+        if a.apt_proxy:
+            network_checks(vm, r, a.apt_proxy)
     finally:
         vm.close()
     return r.done()
@@ -320,6 +342,7 @@ for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]
         x.add_argument("--raid", help="second disque, pour un miroir RAID 1")
     if n == "boot":
         x.add_argument("--with", dest="second", help="second disque du miroir")
+        x.add_argument("--apt-proxy", help="essaie aussi mises à jour et rôles ; « direct » ou http://10.0.2.2:PORT")
         x.add_argument("--degraded", action="store_true", help="un seul disque du miroir est présent")
     if n == "menu":
         x.add_argument("--mem", type=int, default=3072)
