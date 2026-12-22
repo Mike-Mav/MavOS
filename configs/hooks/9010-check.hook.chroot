@@ -8,3 +8,7 @@ for f in /usr/lib/shim/shimx64.efi.signed /usr/lib/grub/x86_64-efi-signed/grubx6
     [ -e "$f" ] || { echo "MANQUANT : $f" >&2; exit 1; }
 done
 ls /boot/vmlinuz-* >/dev/null
+# Aucun service serveur ne doit être actif sans demande
+for u in ssh.service ssh.socket exim4.service smbd.service libvirtd.service nginx.service apache2.service mariadb.service postgresql.service docker.service; do
+    if [ "$(systemctl is-enabled "$u" 2>/dev/null)" = enabled ]; then echo "ACTIF SANS DEMANDE : $u" >&2; exit 1; fi
+done

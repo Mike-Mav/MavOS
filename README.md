@@ -1,31 +1,43 @@
-# MAVOS — Advanced Cybersecurity & Server Operating System
+# MavOS
 **Secure. Analyze. Defend. Control.**
 
-MavOS is a Debian Stable-based distribution for professional cybersecurity, pentesting (authorized only), SOC, forensics, sysadmin and server roles. It is NOT a themed Debian: it ships its own metapackages, artwork, `live-build` configurations, installer profiles, hardening defaults and internal API.
+MavOS est une distribution Linux installable pour l'administration de serveurs et la cybersécurité, construite sur Debian 13 « trixie » (amd64). Elle garde les dépôts, le noyau et les mises à jour de sécurité de Debian et y ajoute 17 paquets : installateur, pare-feu, audit de sécurité, supervision, SOC, forensique, pentest encadré, rôles serveur, sauvegardes, virtualisation, assistant local et console web.
 
-## Layout (Phase 1–2 delivered in this tree)
-- `build/` — reproducible `live-build` configs + `build-iso.sh`
-- `configs/package-lists/` — curated, licence-separated package lists
-- `packages/` — MavOS metapackages (`mavos-core`, `mavos-desktop`, …)
-- `applications/mavos-security-center/` — functional local audit CLI (no fake data: reads real system state)
-- `branding/` — official logo (SVG source)
-- `documentation/` — FR/EN guides, verification, USB procedure
-- `testing/` — validation checklist & smoke tests
-- `tools/verify/` — SHA-256 generation/verification helpers
+> **Ce qui est testé et ce qui ne l'est pas** est tenu à jour dans [testing/RESULTATS.md](testing/RESULTATS.md). Lisez-le avant toute mise en production.
 
-## Build an ISO (on Debian/Ubuntu with root)
+## Éditions
+| Édition | Pour | Contenu |
+|---|---|---|
+| Minimal | Base légère | Socle, pare-feu, audit, supervision, sauvegarde |
+| Server | Serveurs | + rôles à la demande, console web, SOC |
+| Desktop | Poste de travail | + KDE Plasma aux couleurs de MavOS, installateur graphique |
+| Security | Analystes, pentesters | Desktop + outils de test et de forensique |
+| Recovery | Dépannage | Outils de réparation et de récupération |
+
+## Construire une ISO
+Depuis Debian ou Ubuntu, avec 15 à 30 Gio libres :
 ```bash
-sudo apt update && sudo apt install live-build debootstrap xorriso syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin
-./build/build-iso.sh minimal   # smallest bootable proof
-./build/build-iso.sh desktop   # KDE Plasma edition
-./build/build-iso.sh server    # headless server edition
-./build/build-iso.sh security  # desktop + pentest tools
-sha256sum -c release/*.sha256
+sudo apt install debootstrap debian-archive-keyring git python3
 ```
-Artifacts land in `release/` with `.sha256` sidecars. Test in KVM/QEMU/VirtualBox before any physical install. See `documentation/fr/04-verification-usb.md`.
+```bash
+sudo build/in-debian.sh server
+```
+L'image, sa somme SHA-256 et la liste de ses paquets arrivent dans `release/`.
 
-## Principles
-No destructive action without explicit confirmation · no offensive tool runs without an authorization scope · no service enabled by default unless the profile requires it · proprietary tools (Burp Suite Pro, Nessus, etc.) are never bundled — only free/community editions or install-time opt-ins respecting their licences.
+## Documentation
+| Français | English |
+|---|---|
+| [Installer](documentation/fr/installation.md) (clé USB, vérification, automatisation) | [Guide](documentation/en/guide.md) |
+| [Utiliser et administrer](documentation/fr/utilisation.md) | |
+| [Architecture](documentation/fr/architecture.md) | |
+| [Développer](documentation/fr/developpement.md) (API, modules, tests) | |
 
-## Status
-Phase 1 (architecture) + Phase 2 (build system & first ISOs) are in this tree. Phases 3–15 (installer, KDE theming, Security Center GUI, SOC stack, hardened profiles, hardware QA) proceed incrementally per `documentation/ROADMAP.md` — nothing is marked done until tested.
+## Règles du projet
+- Rien n'est affiché comme fonctionnel sans l'être : un module non installé n'apparaît pas, une donnée absente est dite absente.
+- Aucune action destructrice sans confirmation, aucune configuration critique remplacée sans sauvegarde.
+- Aucun service serveur actif sans demande ; la console n'écoute que sur la machine.
+- Outils offensifs : uniquement sur vos systèmes ou avec une autorisation écrite.
+- Logiciels propriétaires : jamais inclus. Le catalogue indique leur licence et leur site officiel.
+
+## Licences
+Le code de MavOS et les licences des composants sont décrits dans [configs/copyright](configs/copyright). MavOS n'est pas affilié au projet Debian.

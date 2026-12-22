@@ -4,6 +4,8 @@
   vmtest.py live    ISO [--uefi]                 démarre l'ISO et contrôle le système
   vmtest.py install ISO DISQUE [--uefi] [--encrypt] [--fs btrfs] [--lvm]
   vmtest.py boot    DISQUE [--uefi] [--encrypt]  démarre le disque SEUL et le contrôle
+  vmtest.py menu    ISO DOSSIER [--uefi]         démarre l'ISO par son propre menu, captures d'écran
+--secureboot (avec --uefi) : micrologiciel aux clés Microsoft, signatures obligatoires.
 
 Tout passe par la console série. Utilise KVM si présent, sinon l'émulation (lente).
 Le résultat de chaque contrôle provient de la machine testée ; code 1 au moindre échec."""
@@ -20,14 +22,17 @@ def sh(*c, **k):
 
 
 class VM:
-    def __init__(self, args, log, uefi=False, mem=3072):
+    def __init__(self, args, log, uefi=False, mem=3072, secureboot=False):
         self.d = tempfile.mkdtemp()
         cmd = ["qemu-system-x86_64", "-m", str(mem), "-smp", "4" if not KVM else "2", "-display", "none", "-vga", "std", "-serial", f"unix:{self.d}/s,server=on,wait=off",
                "-monitor", f"unix:{self.d}/m,server=on,wait=off", "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci"]
         cmd += ["-enable-kvm", "-cpu", "host"] if KVM else ["-accel", "tcg,thread=multi", "-cpu", "max"]
         if uefi:
-            shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", self.d + "/vars")
-            cmd += ["-machine", "q35", "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", f"if=pflash,format=raw,file={self.d}/vars"]
+            ms = ".ms" if secureboot else ""
+            shutil.copy(f"/usr/share/OVMF/OVMF_VARS_4M{ms}.fd", self.d + "/vars")
+            cmd += ["-machine", "q35,smm=on" if ms else "q35", "-drive", f"if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M{ms}.fd", "-drive", f"if=pflash,format=raw,file={self.d}/vars"]
+            if ms:
+                cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
         self.p = subprocess.Popen(cmd + args)
         self.log, self.buf = open(log, "wb"), ""
         for _ in range(100):
@@ -70,12 +75,15 @@ class VM:
         code = int(re.findall(rf"FIN_{n}_(\d+)_", out)[-1])
         return code, out.split("\n", 1)[-1].rsplit("FIN_" + n, 1)[0].strip()
 
-    def screenshot(self, path):
+    def monitor(self, line, pause=1):
         m = socket.socket(socket.AF_UNIX)
         m.connect(self.d + "/m")
-        m.sendall(f"screendump {path}\n".encode())
-        time.sleep(3)
+        m.sendall(line.encode() + b"\n")
+        time.sleep(pause)
         m.close()
+
+    def screenshot(self, path):
+        self.monitor(f"screendump {path}", 3)
 
     def close(self):
         if self.p.poll() is None:
@@ -201,7 +209,7 @@ def install(a):
 
 def boot(a):
     """Démarre le disque par son propre GRUB, sans ISO ni noyau fourni."""
-    vm = VM(["-drive", f"file={a.disk},if=virtio,snapshot=on"], a.log, a.uefi)
+    vm = VM(["-drive", f"file={a.disk},if=virtio,snapshot=on"], a.log, a.uefi, secureboot=a.secureboot)
     r = Report()
     try:
         if a.encrypt:
@@ -213,6 +221,9 @@ def boot(a):
         login(vm, "alice", PASS)
         r.check("Démarrage autonome depuis le disque", True, "UEFI" if a.uefi else "BIOS")
         common(vm, r)
+        if a.secureboot:
+            r.cmd(vm, "Secure Boot actif", "od -An -tu1 /sys/firmware/efi/efivars/SecureBoot-*; cat /sys/kernel/security/lockdown", r" 1\n|\[integrity\]")
+        r.cmd(vm, "SSH inactif sans demande", "ss -Htln sport = :22; ! systemctl is-active ssh")
         r.cmd(vm, "Composants live retirés", "dpkg -l | grep -c '^ii  live-boot' ; ! dpkg -s live-boot >/dev/null 2>&1")
         r.cmd(vm, "Racine sur le disque", "findmnt -no SOURCE,FSTYPE /", a.fs or "ext4|btrfs|xfs")
         r.cmd(vm, "Swap active", "swapon --show --noheadings", r"\d")
@@ -227,10 +238,29 @@ def boot(a):
     return r.done()
 
 
+def menu(a):
+    """Démarre l'ISO comme le ferait une machine réelle, sans noyau fourni, et capture l'écran."""
+    os.makedirs(a.out, exist_ok=True)
+    vm = VM(["-cdrom", a.iso], a.log, a.uefi, mem=a.mem, secureboot=a.secureboot)
+    try:
+        for i, t in enumerate(a.at, 1):
+            time.sleep(t - ([0] + a.at)[i - 1])
+            f = f"{a.out}/{i:02d}-{t}s"
+            vm.screenshot(f + ".ppm")
+            subprocess.run(["convert", f + ".ppm", f + ".png"], check=True)
+            os.unlink(f + ".ppm")
+            print(f + ".png", flush=True)
+            if i <= len(a.keys):
+                vm.monitor("sendkey " + a.keys[i - 1])
+    finally:
+        vm.close()
+    return 0
+
+
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--log", default="/dev/null", help="copie de la console série")
 s = p.add_subparsers(required=True)
-for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]), ("boot", boot, ["disk"])):
+for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]), ("boot", boot, ["disk"]), ("menu", menu, ["iso", "out"])):
     x = s.add_parser(n)
     for v in args:
         x.add_argument(v)
@@ -238,6 +268,11 @@ for n, f, args in (("live", live, ["iso"]), ("install", install, ["iso", "disk"]
     x.add_argument("--encrypt", action="store_true")
     x.add_argument("--lvm", action="store_true")
     x.add_argument("--fs", default="" if n == "boot" else "ext4")
+    x.add_argument("--secureboot", action="store_true")
+    if n == "menu":
+        x.add_argument("--mem", type=int, default=3072)
+        x.add_argument("--keys", nargs="*", default=["ret"], help="touche envoyée après chaque capture (noms QEMU)")
+        x.add_argument("--at", type=int, nargs="+", default=[20, 180, 300], help="secondes")
     x.set_defaults(func=f)
 a = p.parse_args()
 sys.exit(a.func(a))

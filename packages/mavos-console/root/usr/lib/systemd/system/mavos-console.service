@@ -5,6 +5,8 @@ After=network.target
 [Service]
 User=mavos-console
 Group=mavos-admin
+# Un jeton propre à chaque machine, créé au premier démarrage (« + » : en root)
+ExecStartPre=+/usr/bin/mavos console token --ensure
 ExecStart=/usr/bin/mavos console serve
 Restart=on-failure
 RestartSec=5

@@ -28,6 +28,8 @@ openssh-client
 rsync
 auditd
 debsecan
+# Remise locale du courrier système, sans port à l'écoute (évite exim4)
+dma
 mavos-core
 mavos-security-center
 mavos-firewall

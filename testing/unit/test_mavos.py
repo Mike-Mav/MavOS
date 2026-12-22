@@ -467,6 +467,23 @@ class Console(Base):
         self.assertEqual((r.status, json.loads(d)), (200, {"x": "<script>"}))
         self.assertEqual(self.req("GET", "/api/v1/../x", Cookie=ck.split(";")[0])[0].status, 404)
 
+    def test_token_ensure_keeps_existing(self):
+        import argparse
+        from unittest import mock
+        p = os.path.join(os.environ["MAVOS_ROOT"], "etc/mavos/console.token")
+        keep = open(p).read()
+        a = argparse.Namespace(new=False, ensure=True)
+        try:
+            self.assertIsNone(console.cmd_token(a))
+            self.assertEqual(open(p).read(), keep)
+            os.unlink(p)
+            with mock.patch.object(console.core, "run") as run, mock.patch.object(console.core, "write", side_effect=lambda f, t, **k: open(p, "w").write(t)):
+                self.assertIsNone(console.cmd_token(a))
+                run.assert_not_called()  # un redémarrage depuis le service bouclerait
+            self.assertGreaterEqual(len(open(p).read().strip()), 40)
+        finally:
+            open(p, "w").write(keep)
+
     def test_bearer(self):
         self.assertEqual(self.req("GET", "/api/v1/security", Authorization="Bearer " + "k" * 43)[0].status, 200)
 

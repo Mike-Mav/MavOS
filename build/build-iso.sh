@@ -35,6 +35,7 @@ cp "$ROOT"/configs/hooks/*.hook.chroot config/hooks/normal/; chmod +x config/hoo
 mkdir -p config/bootloaders; cp -r /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
 cp "$ROOT/configs/grub/"* config/bootloaders/grub-pc/; cp "$ROOT/branding/splash/grub.png" config/bootloaders/grub-pc/splash.png
 rm -f config/bootloaders/grub-pc/splash.svg*
+sed -i "s/^title-text:.*/title-text: \"MavOS $VERSION\"/; s/^        selected_item_color=.*/        selected_item_color= \"#00d4ff\"/" config/bootloaders/grub-pc/live-theme/theme.txt
 lb build
 ISO="$(ls -1 mavos-"$ED"*.iso | head -1)"; OUT="$ROOT/release/mavos-$VERSION-$ED-amd64.iso"
 mv "$ISO" "$OUT"; cp chroot.packages.live "$ROOT/release/mavos-$VERSION-$ED-amd64.packages" 2>/dev/null || true

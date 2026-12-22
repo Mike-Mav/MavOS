@@ -194,9 +194,13 @@ def cmd_collect(a):
 
 
 def cmd_token(a):
-    if a.new:
+    if a.ensure and os.path.exists(core.path(TOKEN)) and os.path.getsize(core.path(TOKEN)):
+        return
+    if a.new or a.ensure:
         core.need_root()
         core.write(TOKEN, secrets.token_urlsafe(32) + "\n", mode=0o640, group="mavos-admin")
+        if a.ensure:  # appelé par le service lui-même : ni redémarrage ni jeton dans le journal
+            return
         core.run(["systemctl", "try-restart", "mavos-console.service"])
     print(token())
 
@@ -219,4 +223,5 @@ def register(p):
     x.set_defaults(func=cmd_serve)
     x = s.add_parser("token", help="afficher le jeton d'accès")
     x.add_argument("--new", action="store_true", help="le remplacer")
+    x.add_argument("--ensure", action="store_true", help="le créer s'il manque, sans l'afficher")
     x.set_defaults(func=cmd_token)
