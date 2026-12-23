@@ -65,6 +65,20 @@ class VM:
             self.buf += self.dec.decode(b).replace("\r", "")
         raise SystemExit(f"DÉLAI DÉPASSÉ en attendant {pats}\n--- fin de console ---\n{self.buf[-2500:]}")
 
+    def wait_exit(self, timeout):
+        """Attend l'extinction en vidant la console : non lue, elle bloquerait la machine."""
+        end = time.time() + timeout * SLOW
+        while self.p.poll() is None and time.time() < end:
+            try:
+                b = self.s.recv(65536)
+            except (socket.timeout, ConnectionError):
+                b = b""
+            if not b:
+                time.sleep(0.2)
+            self.log.write(b)
+            self.log.flush()
+        return self.p.poll() is not None
+
     def send(self, t):
         self.s.sendall(t.encode() + b"\r")
 
@@ -281,7 +295,7 @@ def install(a):
         i, out = vm.wait("INSTALLATION TERMINÉE", r"mavos : [^\n]+", "Failed to start mavos-autoinstall", timeout=900)
         r.check("Installation automatisée", i == 0, "" if i == 0 else out[-1500:])
         if i == 0:
-            vm.p.wait(timeout=60 * SLOW)
+            r.check("Extinction sans intervention", vm.wait_exit(60))
     finally:
         vm.close()
         shutil.rmtree(d)
