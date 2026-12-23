@@ -8,7 +8,12 @@ menu.currentConfigGroup = ["Shortcuts"];
 menu.writeConfig("global", "Alt+F1");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", ["applications:mavos-center.desktop", "applications:org.kde.konsole.desktop", "applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop", "applications:mavos-install.desktop"]);
+var launchers = ["applications:mavos-center.desktop", "applications:org.kde.konsole.desktop", "applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop"];
+// L'installateur disparaît du système installé : sans ce test, il y laisserait une icône vide
+if (applicationExists("mavos-install.desktop")) {
+    launchers.push("applications:mavos-install.desktop");
+}
+tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
 panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.digitalclock");
