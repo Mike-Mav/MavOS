@@ -519,6 +519,15 @@ class Console(Base):
         for b in ("[]", "{", '{"token":null}', "x" * 9000):
             self.assertIn(self.req("POST", "/api/v1/login", b)[0].status, (401, 429))
 
+    def test_console_open_shows_errors_from_an_icon(self):
+        with mock.patch.object(console.os.path, "exists", return_value=True), mock.patch.object(console.os, "access", return_value=False), \
+                mock.patch.object(console.shutil, "which", return_value="/usr/bin/kdialog"), mock.patch.object(console.sys, "stderr") as err, \
+                mock.patch.object(console.core, "interactive") as run:
+            err.isatty.return_value = False
+            with self.assertRaisesRegex(core.MavosError, "mavos-admin"):
+                console.cmd_open(None)
+        self.assertEqual(run.call_args[0][0][0], "kdialog")
+
     def test_frontend_never_injects_html(self):
         js = open(REPO + "/packages/mavos-console/root/usr/share/mavos/console/app.js").read()
         for w in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):

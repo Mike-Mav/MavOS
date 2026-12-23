@@ -11,6 +11,8 @@ import importlib
 import json
 import os
 import secrets
+import shutil
+import sys
 import time
 
 from mavos import core
@@ -207,10 +209,16 @@ def cmd_token(a):
 
 def cmd_open(a):
     """Le jeton passe dans le fragment (#) : il n'est jamais envoyé ni journalisé."""
+    f = core.path(TOKEN)
     try:
+        if os.path.exists(f) and not os.access(f, os.R_OK):
+            raise core.MavosError("réservé au groupe mavos-admin : sudo mavos users admin NOM on, puis rouvrez la session")
         t = token()
-    except PermissionError:
-        raise core.MavosError("réservé au groupe mavos-admin : sudo mavos users admin NOM on, puis rouvrez la session")
+    except core.MavosError as e:
+        # Lancé depuis une icône, le terminal n'existe pas : l'erreur doit se voir quand même
+        if not sys.stderr.isatty() and shutil.which("kdialog"):
+            core.interactive(["kdialog", "--title", "MavOS Center", "--error", str(e)])
+        raise
     return core.interactive(["xdg-open", f"http://127.0.0.1:{PORT}/#token={t}"])
 
 

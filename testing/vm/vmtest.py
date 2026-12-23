@@ -171,6 +171,7 @@ def console_checks(vm, r):
     r.cmd(vm, "Console : collecte", "mavos console collect", '"monitor": "ok"', 120)
     r.cmd(vm, "Console : refus sans jeton", "python3 -c \"import urllib.request as u\ntry: u.urlopen('http://127.0.0.1:8787/api/v1/monitor')\nexcept Exception as e: print(e)\"", "401")
     r.cmd(vm, "Console : API avec jeton", "curl -s -H \"Authorization: Bearer $(mavos console token)\" http://127.0.0.1:8787/api/v1/monitor | head -c 60", '"time"')
+    r.cmd(vm, "Console : jeton lisible par l'utilisateur", "runuser -u $(getent passwd 1000 | cut -d: -f1) -- mavos console token | wc -c", r"(?m)^44\b")
     r.cmd(vm, "Console : absente du réseau", "ss -Htln sport = :8787", r"127\.0\.0\.1:8787")
 
 

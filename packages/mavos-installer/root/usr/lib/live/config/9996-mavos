@@ -1,6 +1,9 @@
 #!/bin/sh
 # Session live seulement : pas de verrouillage d'écran pendant une installation.
 # Écrit dans la surcouche en mémoire ; le système installé garde le verrouillage.
+# Le compte live doit pouvoir lire la console, comme le compte créé à l'installation
+live_user="$(getent passwd 1000 | cut -d: -f1)"
+[ -z "$live_user" ] || usermod -aG mavos-admin "$live_user"
 [ -d /usr/share/plasma ] || exit 0
 printf " mavos"
 mkdir -p /etc/xdg
