@@ -8,6 +8,16 @@ Première version construite à partir de paquets MavOS réels. Les ISO publiée
 - 17 paquets `mavos-*` et cinq éditions : Minimal, Server, Desktop, Security, Recovery. Chaque ISO démarre en session live.
 - Installation en assistant texte, graphique (Calamares) ou automatisée ; UEFI, Secure Boot, BIOS ; LUKS2, LVM, RAID 1 ; ext4, Btrfs, XFS.
 
+### Corrections du 24 décembre 2026
+Le système était lent, surtout en session live et en machine virtuelle.
+- Image compressée en zstd et non plus en xz : lecture bien plus rapide, pour environ 7 % de taille en plus sur Desktop.
+- Langue française et caches préparés dans l'image, au lieu d'être recalculés à chaque démarrage live.
+- Outils `mavos` précompilés ; chaque commande ne charge que son module.
+- Mémoire d'échange compressée (zram) : une mémoire pleine ne bloque plus aussitôt la machine.
+- Sans carte 3D utilisable, flou, transparence et animations sont coupés. Avec une carte 3D, rien ne change.
+- En session live seulement, pas de mise à jour, d'antivirus à télécharger ni d'analyse complète du disque. Le système installé les garde ; ses analyses AIDE et Lynis passent après vos programmes.
+- KDE Connect n'est plus installé d'office : `sudo apt install kdeconnect` le remet.
+
 ### Non inclus, et pourquoi
 | Demande | État |
 |---|---|

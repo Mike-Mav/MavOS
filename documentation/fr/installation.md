@@ -8,6 +8,9 @@
 
 Processeur Intel ou AMD 64 bits. UEFI (Secure Boot compris) ou BIOS.
 
+### Machine virtuelle
+Pour un bureau fluide : au moins 2 processeurs, 4 Gio de mémoire et l'accélération 3D activée, avec la virtualisation (VT-x ou AMD-V) activée dans le BIOS de l'ordinateur. Sans elle, tout est émulé et reste lent, quel que soit le système. La session live est plus lente que le système installé.
+
 ## 1. Vérifier l'image
 ```bash
 sha256sum -c mavos-1.0-server-amd64.iso.sha256
