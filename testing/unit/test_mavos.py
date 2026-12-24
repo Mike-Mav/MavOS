@@ -588,7 +588,9 @@ class Speed(Base):
         self.assertFalse(light("vmwgfx", "SVGA3D"))
 
     def test_live_image_is_quick_to_read(self):
-        self.assertIn("MAVOS_COMPRESSION:-zstd", open(REPO + "/build/build-iso.sh").read())
+        build = open(REPO + "/build/build-iso.sh").read()
+        self.assertIn("MAVOS_COMPRESSION:-zstd", build)
+        self.assertIn("remove-python-pyc", build)
 
 
 if __name__ == "__main__":

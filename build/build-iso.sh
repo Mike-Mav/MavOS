@@ -32,6 +32,8 @@ mkdir -p config/packages.chroot
 for p in $(python3 "$ROOT/build/closure.py" config/package-lists/mavos.list.chroot); do cp repo/pool/main/"$p"_*.deb config/packages.chroot/; done
 mkdir -p config/includes.chroot_after_packages/etc/mavos; echo "$ED" > config/includes.chroot_after_packages/etc/mavos/edition
 cp "$ROOT"/configs/hooks/*.hook.chroot config/hooks/normal/; chmod +x config/hooks/normal/*
+# live-build efface les modules Python compilés : chaque outil les recompilerait à chaque lancement
+rm -f config/hooks/normal/*-remove-python-pyc.hook.chroot
 # Menus de démarrage
 mkdir -p config/bootloaders; cp -r /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
 cp "$ROOT/configs/grub/"* config/bootloaders/grub-pc/; cp "$ROOT/branding/splash/grub.png" config/bootloaders/grub-pc/splash.png

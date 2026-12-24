@@ -17,6 +17,8 @@ systemctl disable clamav-freshclam-once.service clamav-freshclam-once.timer 2>/d
 [ "$(cat /etc/mavos/edition)" = recovery ] && systemctl disable mavos-audit.timer 2>/dev/null || true
 # MavOS a son propre centre : pas de fenêtre de bienvenue KDE
 ! dpkg -s plasma-welcome >/dev/null 2>&1 || apt-get purge -y plasma-welcome
+# KDE Connect s'annonce sur le réseau local à chaque session : à installer seulement si on le veut
+! dpkg -s kdeconnect >/dev/null 2>&1 || apt-get purge -y kdeconnect
 # Tout ce qui serait sinon refait à chaque démarrage live, faute d'y être conservé
 sed -i -E 's/^# *((fr_FR|en_US)\.UTF-8 UTF-8)/\1/' /etc/locale.gen
 locale-gen
