@@ -1,0 +1,8 @@
+[Unit]
+Description=Audit de sécurité MavOS
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/mavos security audit

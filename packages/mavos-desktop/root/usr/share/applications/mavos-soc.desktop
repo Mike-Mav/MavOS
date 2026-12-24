@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS SOC
+Name[fr]=MavOS SOC
+Exec=konsole --profile MavOS-soc
+Icon=view-statistics
+Terminal=false
+Categories=System;X-MavOS;

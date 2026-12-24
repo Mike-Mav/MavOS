@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    getent group mavos-admin >/dev/null || groupadd --system mavos-admin
+    install -d -m 0755 /etc/mavos /var/lib/mavos
+    install -d -m 0750 -g mavos-admin /var/lib/mavos/state /var/log/mavos
+    # Premier passage : mode standard. Ensuite, le choix de l'administrateur est conservé.
+    [ -e /etc/mavos/profile.json ] || mavos profile set standard >/dev/null || echo "mavos-core : mode standard à appliquer (sudo mavos profile set standard)" >&2
+fi

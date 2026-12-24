@@ -1,0 +1,5 @@
+[Plugins]
+blurEnabled=false
+contrastEnabled=false
+translucencyEnabled=false
+wobblywindowsEnabled=false

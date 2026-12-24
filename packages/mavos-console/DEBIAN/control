@@ -1,0 +1,11 @@
+Package: mavos-console
+Version: 1.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: mavos-core (>= 1.0), mavos-security-center, mavos-monitoring, mavos-network, mavos-firewall
+Recommends: mavos-soc, mavos-software-center
+Description: MavOS Center - console web locale
+ Tableau de bord, sécurité, SOC, réseau, pare-feu ; API locale.

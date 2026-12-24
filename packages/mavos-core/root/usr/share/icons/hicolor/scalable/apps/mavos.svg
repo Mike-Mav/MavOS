@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="MavOS">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#00D4FF"/><stop offset="1" stop-color="#0066FF"/>
+  </linearGradient></defs>
+  <path fill="#0B0F14" d="M128 8 224 40v80c0 62-40 104-96 128C72 224 32 182 32 120V40Z"/>
+  <path fill="none" stroke="url(#g)" stroke-width="10" d="M128 24 208 52v68c0 50-32 85-80 106C80 205 48 170 48 120V52Z"/>
+  <path fill="url(#g)" d="M64 168V88l38 44 26-30 26 30 38-44v80h-22v-44l-42 48-42-48v44Z"/>
+</svg>

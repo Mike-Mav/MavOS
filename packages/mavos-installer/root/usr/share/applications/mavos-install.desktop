@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install MavOS
+Name[fr]=Installer MavOS
+Comment[fr]=Installer MavOS sur le disque de cet ordinateur
+Exec=sudo -E calamares
+Icon=mavos
+Terminal=false
+Categories=System;

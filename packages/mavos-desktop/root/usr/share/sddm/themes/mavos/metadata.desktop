@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=MavOS
+Description=Connexion MavOS
+Author=MavOS Project
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+Theme-Id=mavos
+Theme-API=2.0
+QtVersion=6
+ConfigFile=theme.conf

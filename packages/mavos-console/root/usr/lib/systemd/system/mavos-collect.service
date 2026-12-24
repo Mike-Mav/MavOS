@@ -1,0 +1,8 @@
+[Unit]
+Description=Collecte des données de la console MavOS
+
+[Service]
+Type=oneshot
+Nice=5
+ExecStart=/usr/bin/mavos console collect
+StandardOutput=null

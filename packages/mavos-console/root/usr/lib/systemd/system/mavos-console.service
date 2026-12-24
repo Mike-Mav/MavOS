@@ -1,0 +1,36 @@
+[Unit]
+Description=Console web MavOS (locale)
+After=network.target
+
+[Service]
+User=mavos-console
+Group=mavos-admin
+# Un jeton propre à chaque machine, créé au premier démarrage (« + » : en root)
+ExecStartPre=+/usr/bin/mavos console token --ensure
+ExecStart=/usr/bin/mavos console serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

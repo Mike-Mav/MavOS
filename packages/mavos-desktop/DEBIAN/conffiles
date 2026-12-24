@@ -1,0 +1,10 @@
+/etc/sddm.conf.d/10-mavos.conf
+/etc/xdg/mavos/kdeglobals
+/etc/xdg/mavos/konsolerc
+/etc/X11/Xsession.d/55mavos
+/etc/xdg/plasma-workspace/env/mavos.sh
+/etc/default/grub.d/mavos-desktop.cfg
+/etc/firefox/policies/policies.json
+/etc/xdg/mavos-light/kdeglobals
+/etc/xdg/mavos-light/ksplashrc
+/etc/xdg/mavos-light/kwinrc

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MavOS
+Description=Demarrage MavOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mavos
+ScriptFile=/usr/share/plymouth/themes/mavos/mavos.script

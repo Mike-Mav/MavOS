@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS System Administration
+Name[fr]=MavOS Administration système
+Exec=konsole --profile MavOS-admin
+Icon=preferences-system
+Terminal=false
+Categories=System;X-MavOS;

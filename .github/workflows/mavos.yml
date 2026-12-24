@@ -1,0 +1,84 @@
+name: MavOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publier les ISO dans une Release (étiquette, ex. v1.0.0). Vide : artefacts seulement."
+        default: ""
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y nftables shellcheck apt-utils gpg
+      - run: shellcheck -S warning build/*.sh testing/*.sh configs/hooks/* packages/*/DEBIAN/{preinst,postinst,prerm,postrm}
+      - run: sudo testing/run-unit.sh
+      - run: python3 testing/check-packages.py
+      - run: build/build-packages.sh
+  iso:
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [minimal, server, desktop, security, recovery]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libérer du disque
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      - run: sudo apt-get update && sudo apt-get install -y debootstrap debian-archive-keyring qemu-system-x86 qemu-utils ovmf xorriso mtools dosfstools
+      - run: sudo build/in-debian.sh ${{ matrix.edition }}
+      - run: sudo chmod 666 /dev/kvm && sudo chown -R "$USER" release
+      - name: Démarrage live (BIOS et UEFI)
+        run: |
+          ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
+          sudo python3 testing/vm/vmtest.py --log live-bios.log live $ISO
+          sudo python3 testing/vm/vmtest.py --log live-uefi.log live $ISO --uefi
+      - name: Installation chiffrée puis démarrage du disque
+        if: matrix.edition == 'server' || matrix.edition == 'minimal'
+        run: |
+          ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
+          sudo python3 testing/vm/vmtest.py --log install.log install $ISO disk.qcow2 --uefi --encrypt --lvm
+          sudo python3 testing/vm/vmtest.py --log boot.log boot disk.qcow2 --uefi --encrypt --secureboot
+      - name: Miroir RAID 1 en BIOS, puis démarrage avec le seul second disque
+        if: matrix.edition == 'server'
+        run: |
+          ISO=release/mavos-1.0-${{ matrix.edition }}-amd64.iso
+          sudo python3 testing/vm/vmtest.py --log raid.log install $ISO a.qcow2 --raid b.qcow2 --fs btrfs
+          sudo python3 testing/vm/vmtest.py --log degraded.log boot b.qcow2 --degraded --apt-proxy direct
+      - name: Découper au-delà de 1,9 Gio (limite des Releases)
+        run: |
+          cd release
+          for f in *.iso; do if [ "$(stat -c %s "$f")" -gt 1990000000 ]; then split -b 1900M -d "$f" "$f.part" && rm "$f"; fi; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mavos-${{ matrix.edition }}
+          path: |
+            release/mavos-*
+            *.log
+          retention-days: 14
+          compression-level: 0
+  release:
+    needs: iso
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          cd out/release && cat ./*.iso.sha256 > SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "MavOS $TAG" --draft \
+            --notes "ISO découpées : cat FICHIER.iso.part* > FICHIER.iso, puis sha256sum -c SHA256SUMS" ./*

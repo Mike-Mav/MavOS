@@ -1,0 +1,15 @@
+[Unit]
+Description=Installation automatisée de MavOS
+ConditionKernelCommandLine=mavos.autoinstall
+ConditionPathExists=/run/live/medium
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mavos install auto
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

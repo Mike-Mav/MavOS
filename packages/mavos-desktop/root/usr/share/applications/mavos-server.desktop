@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS Server Management
+Name[fr]=MavOS Gestion de serveur
+Exec=konsole --profile MavOS-server
+Icon=server-database
+Terminal=false
+Categories=System;X-MavOS;

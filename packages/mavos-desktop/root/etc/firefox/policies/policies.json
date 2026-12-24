@@ -1,0 +1,25 @@
+{
+  "policies": {
+    "RequestedLocales": "",
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "UserMessaging": {
+      "SkipOnboarding": true,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false
+    },
+    "Preferences": {
+      "browser.aboutwelcome.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "datareporting.policy.firstRunURL": {
+        "Value": "",
+        "Status": "default"
+      }
+    }
+  }
+}

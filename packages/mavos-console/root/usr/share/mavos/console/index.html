@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MavOS Center</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="login" hidden>
+  <img src="logo.svg" alt="" width="56" height="56">
+  <h1>MavOS Center</h1>
+  <p>Collez le jeton affiché par <code>sudo mavos console token</code></p>
+  <label for="token">Jeton d'accès</label>
+  <input id="token" type="password" autocomplete="off">
+  <button id="enter">Ouvrir</button>
+  <p id="login-error" role="alert"></p>
+</main>
+<div id="app" hidden>
+  <header><img src="logo.svg" alt="" width="28" height="28"><strong>MavOS Center</strong><span id="host"></span><span id="fresh" role="status"></span></header>
+  <nav id="nav" aria-label="Sections"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

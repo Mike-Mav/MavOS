@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MavOS Forensics
+Name[fr]=MavOS Investigation numérique
+Exec=konsole --profile MavOS-forensics
+Icon=document-preview
+Terminal=false
+Categories=System;X-MavOS;

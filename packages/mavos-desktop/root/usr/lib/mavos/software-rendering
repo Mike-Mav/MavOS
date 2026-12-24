@@ -1,0 +1,10 @@
+#!/bin/sh
+# Réussit si l'affichage est calculé par le processeur : machine virtuelle sans 3D, carte sans pilote
+set -- "${MAVOS_DRI:-/dev/dri}"/renderD*
+[ -e "$1" ] || exit 0
+# Un pilote virtuel expose un nœud de rendu même sans accélération : seul le moteur OpenGL tranche
+for n do
+    driver="$(basename "$(readlink -f "${MAVOS_SYS:-/sys}/class/drm/${n##*/}/device/driver")")"
+    case "$driver" in vmwgfx|virtio*|vboxvideo|qxl|bochs*|cirrus*|vgem|simple*) ;; *) exit 1 ;; esac
+done
+timeout 10 eglinfo -B -p gbm 2>/dev/null | grep -qiE 'llvmpipe|softpipe|swrast'

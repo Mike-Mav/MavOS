@@ -1,0 +1,20 @@
+#!/bin/sh
+# Session live seulement : pas de verrouillage d'écran pendant une installation.
+# Écrit dans la surcouche en mémoire ; le système installé garde le verrouillage.
+# Le compte live doit pouvoir lire la console, comme le compte créé à l'installation
+live_user="$(getent passwd 1000 | cut -d: -f1)"
+[ -z "$live_user" ] || usermod -aG mavos-admin "$live_user"
+[ -d /usr/share/plasma ] || exit 0
+printf " mavos"
+mkdir -p /etc/xdg
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /etc/xdg/kscreenlockerrc
+# Un seul lanceur d'installation : « Installer MavOS »
+mkdir -p /usr/local/share/applications
+printf '[Desktop Entry]\nType=Application\nName=Calamares\nHidden=true\n' > /usr/local/share/applications/calamares.desktop
+# Une mise en veille au milieu d'une installation laisserait un disque à moitié écrit
+for power in AC Battery LowBattery; do
+	printf '[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n\n' "$power" "$power"
+done > /etc/xdg/powerdevilrc
+# Aucune mise à jour à annoncer en live
+mkdir -p /etc/systemd/user
+ln -sf /dev/null /etc/systemd/user/app-org.kde.discover.notifier@autostart.service

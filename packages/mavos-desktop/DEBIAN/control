@@ -1,0 +1,11 @@
+Package: mavos-desktop
+Version: 1.0.0
+Section: metapackages
+Priority: optional
+Architecture: all
+Maintainer: MavOS Project <mavos@users.noreply.github.com>
+Homepage: https://github.com/mike-mav/mavos
+Depends: mavos-core (>= 1.0), mavos-console, mavos-software-center, mavos-update, mavos-backup, mavos-ai, plasma-desktop, plasma-workspace, sddm, konsole, dolphin, plymouth, mesa-utils
+Recommends: plasma-nm, plasma-pa, plasma-systemmonitor, plasma-discover, firefox-esr, kate, ark, okular, gwenview, kde-spectacle, partitionmanager, bluedevil, powerdevil, pipewire-audio, xdg-desktop-portal-kde, fonts-inter, fonts-jetbrains-mono, fonts-noto-core, virt-manager
+Description: MavOS Desktop
+ Plasma, identité graphique, terminal et lanceurs MavOS.
