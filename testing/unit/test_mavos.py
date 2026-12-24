@@ -550,5 +550,46 @@ class Misc(Base):
             self.assertTrue(next(r for r in roles.status() if r["id"] == "web")["installed"])
 
 
+class Speed(Base):
+    def test_command_loads_only_its_module(self):
+        self.assertEqual(list(modules("firewall")), ["firewall"])
+        self.assertGreater(len(modules("inconnu")), 10)
+        self.assertGreater(len(modules()), 10)
+
+    def test_every_module_still_reachable(self):
+        for name in modules():
+            self.assertIn(name, modules(name))
+
+    def test_software_rendering_detection(self):
+        script = REPO + "/packages/mavos-desktop/root/usr/lib/mavos/software-rendering"
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        for x in ("dri", "bin", "sys/class/drm/renderD128/device", "drv/i915", "drv/vmwgfx"):
+            os.makedirs(f"{d}/{x}")
+        link = d + "/sys/class/drm/renderD128/device/driver"
+
+        def light(driver=None, gl=""):
+            node = d + "/dri/renderD128"
+            for f in (node, link):
+                if os.path.lexists(f):
+                    os.remove(f)
+            if driver:
+                open(node, "w").close()
+                os.symlink(f"{d}/drv/{driver}", link)
+            with open(d + "/bin/eglinfo", "w") as f:
+                f.write(f"#!/bin/sh\necho 'OpenGL core profile renderer: {gl}'\n")
+            os.chmod(d + "/bin/eglinfo", 0o755)
+            env = {"PATH": d + "/bin:/usr/bin:/bin", "MAVOS_DRI": d + "/dri", "MAVOS_SYS": d + "/sys"}
+            return subprocess.run(["sh", script], env=env).returncode == 0
+
+        self.assertTrue(light(), "aucune carte 3D")
+        self.assertFalse(light("i915", "llvmpipe"), "vraie carte : jamais allégé")
+        self.assertTrue(light("vmwgfx", "llvmpipe (LLVM 19)"))
+        self.assertFalse(light("vmwgfx", "SVGA3D"))
+
+    def test_live_image_is_quick_to_read(self):
+        self.assertIn("MAVOS_COMPRESSION:-zstd", open(REPO + "/build/build-iso.sh").read())
+
+
 if __name__ == "__main__":
     unittest.main()

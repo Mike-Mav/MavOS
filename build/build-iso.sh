@@ -15,7 +15,8 @@ mkdir -p "$W" "$ROOT/release"; cd "$W"
 lb clean --all >/dev/null 2>&1 || true; rm -rf config
 OPTS=(); [ -n "${http_proxy:-}" ] && OPTS+=(--apt-http-proxy "$http_proxy")
 [ -n "${MAVOS_APT_OPTIONS:-}" ] && OPTS+=(--apt-options "--yes $MAVOS_APT_OPTIONS")
-[ -n "${MAVOS_COMPRESSION:-}" ] && OPTS+=(--chroot-squashfs-compression-type "$MAVOS_COMPRESSION")
+# zstd : relu bien plus vite que xz, le défaut de live-build. En session live, chaque programme ouvert en dépend.
+OPTS+=(--chroot-squashfs-compression-type "${MAVOS_COMPRESSION:-zstd}")
 lb config --mode debian --distribution trixie --architectures amd64 --archive-areas "main contrib non-free-firmware" \
     --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-chroot-security "$SECURITY" \
     --mirror-binary http://deb.debian.org/debian/ --mirror-binary-security http://security.debian.org/debian-security/ \

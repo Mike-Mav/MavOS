@@ -17,5 +17,12 @@ systemctl disable clamav-freshclam-once.service clamav-freshclam-once.timer 2>/d
 [ "$(cat /etc/mavos/edition)" = recovery ] && systemctl disable mavos-audit.timer 2>/dev/null || true
 # MavOS a son propre centre : pas de fenêtre de bienvenue KDE
 ! dpkg -s plasma-welcome >/dev/null 2>&1 || apt-get purge -y plasma-welcome
+# Tout ce qui serait sinon refait à chaque démarrage live, faute d'y être conservé
+sed -i -E 's/^# *((fr_FR|en_US)\.UTF-8 UTF-8)/\1/' /etc/locale.gen
+locale-gen
+ldconfig
+journalctl --update-catalog
+systemd-sysusers
 apt-get clean
 rm -f /etc/ssh/ssh_host_* /etc/mavos/console.token
+touch /etc/.updated /var/.updated

@@ -5,3 +5,6 @@
 /etc/xdg/plasma-workspace/env/mavos.sh
 /etc/default/grub.d/mavos-desktop.cfg
 /etc/firefox/policies/policies.json
+/etc/xdg/mavos-light/kdeglobals
+/etc/xdg/mavos-light/ksplashrc
+/etc/xdg/mavos-light/kwinrc

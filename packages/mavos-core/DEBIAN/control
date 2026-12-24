@@ -6,6 +6,6 @@ Architecture: all
 Maintainer: MavOS Project <mavos@users.noreply.github.com>
 Homepage: https://github.com/mike-mav/mavos
 Depends: python3 (>= 3.11), apt, sudo, passwd, iproute2, systemd-sysv, kmod, procps, openssl, apparmor, unattended-upgrades
-Recommends: auditd, needrestart, bash-completion
+Recommends: auditd, needrestart, bash-completion, systemd-zram-generator
 Description: MavOS - socle commun et commande mavos
  Identité du système, modes de sécurité, comptes et bibliothèque des modules.

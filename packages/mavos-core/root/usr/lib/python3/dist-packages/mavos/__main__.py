@@ -11,13 +11,16 @@ from mavos import core
 HIDDEN = {"core", "__main__"}
 
 
-def modules():
-    """Modules installés exposant NAME et register()."""
+def modules(only=None):
+    """Modules installés exposant NAME et register(). « only » n'en charge qu'un, s'il existe."""
     found = {}
-    for m in pkgutil.iter_modules(mavos.__path__):
-        if m.name in HIDDEN:
-            continue
-        mod = importlib.import_module("mavos." + m.name)
+    names = [m.name for m in pkgutil.iter_modules(mavos.__path__) if m.name not in HIDDEN]
+    if only in names:
+        mod = importlib.import_module("mavos." + only)
+        if getattr(mod, "NAME", None) == only and hasattr(mod, "register"):
+            return {only: mod}
+    for name in names:
+        mod = importlib.import_module("mavos." + name)
         if hasattr(mod, "register"):
             found[mod.NAME] = mod
     return found
@@ -36,7 +39,8 @@ def build_parser(mods):
 
 
 def main(argv=None):
-    mods = modules()
+    argv = sys.argv[1:] if argv is None else argv
+    mods = modules(argv[0] if argv else None)
     parser = build_parser(mods)
     args = parser.parse_args(argv)
     if not args.module:
